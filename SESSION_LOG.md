@@ -421,3 +421,12 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Updated canonical host and workspace paths from `theCore` / `opsCore` (`/home/alhamz/Projects/*`) to `iMaCore` (`/Users/alhamz/Projects/*`) across `PROJECT_STATE.md`, `PROJECT_INTERFACE.md`, `project-manifest.json`, `FEEDBACK.md`, and `src/core/feedback.js`.
   - Verified macOS platform handling (`process.platform === 'darwin'` -> `open`) in `bin/letgo.js`.
   - Removed empty untracked `package-lock.json` and restored test-mutated `data/inventory.json` and `data/clearance_vault.json`.
+
+---
+
+## 2026-12-03T18:12:00-05:00 — Housekeeping, Drift Reconciliation, macOS Launcher & Feedback Triage
+
+- **Inventory Cleanup:** Removed leftover `draft` test record `test-curation-laptop` (`dist/l/iGrKZfxUVXiB.html`) from `data/inventory.json` (31 -> 30 items) and rebuilt `dist/` (`node bin/letgo.js build`: 30 scattered item pages + `admin/index.html`).
+- **Network Drift Reconciliation:** Updated `PROJECT_STATE.md` (`fence` -> `wall` `10.23.40.1`, `backupCore` `10.23.43.2` -> `10.23.43.5`).
+- **macOS Launcher:** Added `npm run admin` script in `package.json` and executable `open-admin.command` for macOS.
+- **Feedback Triage:** Resolved `lgl_fb_mwb4p4ua_d8102a` via `node bin/letgo.js feedback triage` (zero-disclosure root portal supersedes public grid; category filtering available in `admin/index.html` and `data/inventory.json`).

@@ -3367,67 +3367,6 @@
           "last_synced_at": null
         }
       }
-    },
-    {
-      "id": "test-curation-laptop",
-      "sku": "LGL-TEST-001",
-      "title": "Test Dell Latitude",
-      "category": "Laptops",
-      "brand": "Dell",
-      "model": "Latitude 5520",
-      "condition": "good",
-      "location": {
-        "public_region": {
-          "country": "CA",
-          "region": "ON",
-          "city": "Ottawa",
-          "postal_area": "K1A"
-        },
-        "internal_sidelining": {
-          "zone": "Office",
-          "shelf_or_bin": "Rack A"
-        }
-      },
-      "specs": {},
-      "pricing": {
-        "currency": "CAD",
-        "fast_liquidation": 0,
-        "fair_market": 0,
-        "optimistic_anchor": 0,
-        "active_price": 0
-      },
-      "status": "draft",
-      "media": {
-        "primary_image": "test.jpg",
-        "gallery": [
-          "test.jpg"
-        ]
-      },
-      "syndication": {},
-      "created_at": "2026-11-18T00:04:24.493Z",
-      "updated_at": "2026-11-18T00:04:24.493Z",
-      "public_token": "iGrKZfxUVXiB",
-      "channels": {
-        "facebook": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
-        },
-        "kijiji": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
-        },
-        "ebay": {
-          "status": "not_listed",
-          "listing_id": null,
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
-        }
-      }
     }
   ]
 }

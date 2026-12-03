@@ -11,6 +11,7 @@
     "scan": "node bin/letgo.js scan",
     "curate": "node bin/letgo.js curate",
     "build": "node bin/letgo.js build",
+    "admin": "node bin/letgo.js admin",
     "feedback": "node bin/letgo.js feedback",
     "test": "node --test test/**/*.test.js"
   },
