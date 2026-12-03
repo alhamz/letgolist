@@ -145,7 +145,7 @@ export class FeedbackManager {
     };
 
     let md = `# Product Feedback & Anomaly Ledger: letgolist\n\n`;
-    md += `> **Canonical Host:** \`theCore\` (\`10.23.40.3\`)\n`;
+    md += `> **Canonical Host:** \`iMaCore\` (macOS)\n`;
     md += `> **Machine Ledger:** \`data/feedback.jsonl\`\n`;
     md += `> **Last Synchronized:** ${new Date().toISOString()}\n\n`;
 

@@ -1,11 +1,11 @@
 # Project Interface Specification: letgolist
 
-> **Canonical Workspace:** `c:\Users\alihm\Projects\letgolist`  
-> **Host:** `theCore` (`10.23.40.3`)  
+> **Canonical Workspace:** `/Users/alhamz/Projects/letgolist`  
+> **Host:** `iMaCore` (macOS; migrated from `opsCore` `10.23.40.3`)  
 > **Status:** Active / Interoperable Contract  
-> **Last Updated:** 2026-11-10
+> **Last Updated:** 2026-12-03
 
-This specification defines the machine-readable file paths, data schemas, and integration points so that **any other project on `theCore`** (e.g. `pagesCloudflare`, `reachMe`, `reachCore`, `syncServe`, `infraEng`, `backupCore`) can read and infuse with this project's state without ambiguity.
+This specification defines the machine-readable file paths, data schemas, and integration points so that **any other project on `iMaCore`** (e.g. `pagesCloudflare`, `reachMe`, `reachCore`, `syncServe`, `infraEng`, `backupCore`) can read and infuse with this project's state without ambiguity.
 
 ---
 
@@ -105,19 +105,19 @@ export interface InventoryItem {
 ### A. Infusion with `pagesCloudflare` (Portfolio Integration)
 * **Goal:** Present your available inventory under `portfolio.alhamaz.me/inventory` or a dedicated showcase widget.
 * **Mechanism:**
-  - `pagesCloudflare` can read `c:\Users\alihm\Projects\letgolist\data\inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
+  - `pagesCloudflare` can read `/Users/alhamz/Projects/letgolist/data/inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
   - Alternatively, a shared GitHub Actions / local build script copies `data/inventory.json` into `pagesCloudflare/public/inventory.json`.
 
 ### B. Infusion with `syncServe` (Syncthing Mobile Intake)
 * **Goal:** Zero-click intake from your smartphone camera.
 * **Mechanism:**
-  - A Syncthing folder mapped on `CT300` (`10.23.45.105`) synchronizes a designated camera folder on your phone directly to `c:\Users\alihm\Projects\letgolist\Sales/Intake`.
+  - A Syncthing folder mapped on `CT300` (`10.23.45.105`) synchronizes a designated camera folder on your phone directly to `/Users/alhamz/Projects/letgolist/Sales/Intake`.
   - The local `letgolist` agent monitors this directory for new files.
 
 ### C. Infusion with `backupCore` (`CT200`)
 * **Goal:** Automated backup and off-site synchronization of inventory records and media.
 * **Mechanism:**
-  - Defined in `c:\Users\alihm\Projects\backupCore\targets.d\letgolist.sh`:
+  - Defined in `/Users/alhamz/Projects/backupCore/targets.d/letgolist.sh`:
     - Backs up Git bundle, `data/inventory.json`, and `data/regional_comps.json`.
 
 ### D. Infusion with `reachCore` / `reachMe` (`CT1000` / `CT2000`)
@@ -134,7 +134,7 @@ In accordance with Section 6 of Universal Agent Governance, `letgolist` defines 
 Downstream clients submit product improvement requests, missing schema attribute notices, or synchronization latency reports to `letgolist` via:
 
 ### A. Feedback Drop Inbox (`feedback/inbox/`)
-Clients stage feedback events as JSON files in `c:\Users\alihm\Projects\letgolist\feedback\inbox/<client_name>_<timestamp>.json`:
+Clients stage feedback events as JSON files in `/Users/alhamz/Projects/letgolist/feedback/inbox/<client_name>_<timestamp>.json`:
 
 ```json
 {

@@ -1,21 +1,21 @@
 # Project State: letgolist (Circular Asset Management & Regional Intelligence)
 
-> **Canonical Host:** `theCore` (`10.23.40.3/24` on `LAN` `10.23.40.0/24`)  
-> **Workspace Path:** `c:\Users\alihm\Projects\letgolist`  
+> **Canonical Host:** `iMaCore` (macOS; migrated from `opsCore` `10.23.40.3/24`)  
+> **Workspace Path:** `/Users/alhamz/Projects/letgolist`  
 > **Git Remote:** `git@github.com:alhamz/letgolist.git` (`origin/master` synced)  
 > **Current Status:** Deployed Live to Cloudflare Pages (`https://letgolist.pages.dev`)  
 > **Production Hostname:** `letgolist.pages.dev` (Cloudflare Pages legacy static workflow)  
-> **Last Updated:** 2026-11-13
+> **Last Updated:** 2026-12-03
 
 ---
 
 ## 1. Network & Ingress Context (Inherited Baseline)
 
-This project strictly adheres to the homelab network topology defined in `c:\Users\alihm\Projects\infraEng\NETWORK_CONTEXT.md`:
+This project strictly adheres to the homelab network topology defined in `/Users/alhamz/Projects/infraEng/NETWORK_CONTEXT.md`:
 
 | Plane / Resource | Target IP / CIDR | Role & Policy |
 | :--- | :--- | :--- |
-| **Local Workstation (`theCore`)** | `10.23.40.3/24` | Primary development workstation (`LAN` `10.23.40.0/24`, Gateway `fence` `10.23.40.1`). |
+| **Local Workstation (`iMaCore` / `opsCore`)** | `10.23.40.3/24` (`opsCore` legacy) | Primary development workstation (`iMaCore`, macOS; `LAN` `10.23.40.0/24`, Gateway `fence` `10.23.40.1`). |
 | **Application Services (`SERV_VLAN`)** | `10.23.45.0/24` | Target plane for deployed backend APIs / containers (`vmbr0`, VLAN Tag `45`). Inbound from LAN permitted; inbound to `MGMT_VLAN` strictly blocked. |
 | **Management Plane (`MGMT_VLAN`)** | `10.23.43.0/24` | Isolated hypervisors, iDRAC, switches, and gateway admin interfaces. Inaccessible from application workloads. |
 | **Ingress Architecture (`alhamaz.me`)** | Cloudflare Pages / Tunnels | Public browsable catalog deployable via Cloudflare Pages or Cloudflare Tunnel (`cloudflared` connector targeting `http://localhost:<port>` inside target container). `SERV_VLAN` IPs (`10.23.45.x`) remain strictly internal to OPNsense (`fence`). |
@@ -73,16 +73,16 @@ Total scanned items: **10 top-level categories**, 403MB media assets:
 
 ---
 
-## 4. Cross-Project Interoperability & Infusion Matrix (`theCore` Ecosystem)
+## 4. Cross-Project Interoperability & Infusion Matrix (`iMaCore` / `opsCore` Ecosystem)
 
-To ensure any other workspace or autonomous agent on `theCore` can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
+To ensure any other workspace or autonomous agent on `iMaCore` can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
 
 | Target Workspace / Service | Infusion Mechanism | Consumed Artifacts & Interfaces |
 | :--- | :--- | :--- |
-| **`pagesCloudflare`** (`c:\Users\alihm\Projects\pagesCloudflare`) | Web Showcase / Subpath Embedding | Reads `data/inventory.json` or consumes compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory` or deploy standalone to Cloudflare Pages. |
-| **`piiScrub`** (`c:\Users\alihm\Projects\piiScrub`) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
-| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | Mounts / syncs a Syncthing camera folder from mobile devices directly to `c:\Users\alihm\Projects\letgolist\Sales/Intake` for zero-friction intake. |
-| **`backupCore`** (`CT200`, `10.23.43.2`) | Automated GitOps Backup | Targets `c:\Users\alihm\Projects\letgolist` under `targets.d/letgolist.sh` to preserve Git commit history, inventory ledger, and media. |
+| **`pagesCloudflare`** (`/Users/alhamz/Projects/pagesCloudflare`) | Web Showcase / Subpath Embedding | Reads `data/inventory.json` or consumes compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory` or deploy standalone to Cloudflare Pages. |
+| **`piiScrub`** (`/Users/alhamz/Projects/piiScrub`) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
+| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | Mounts / syncs a Syncthing camera folder from mobile devices directly to `/Users/alhamz/Projects/letgolist/Sales/Intake` for zero-friction intake. |
+| **`backupCore`** (`CT200`, `10.23.43.2`) | Automated GitOps Backup | Targets `/Users/alhamz/Projects/letgolist` under `targets.d/letgolist.sh` to preserve Git commit history, inventory ledger, and media. |
 | **`reachCore` / `reachMe`** (`CT1000` / `CT2000`) | P2P Buyer Messaging & Alerts | Connects to `@reachcore/core` WebSockets for real-time buyer lead notifications and P2P communication switchboard. |
-| **`infraEng`** (`c:\Users\alihm\Projects\infraEng`) | Upstream Living Network Baseline | Syncs service registration, tunnel routes (`inventory.alhamaz.me`), and container allocations (`SERV_VLAN`) into `NETWORK_CONTEXT.md`. |
+| **`infraEng`** (`/Users/alhamz/Projects/infraEng`) | Upstream Living Network Baseline | Syncs service registration, tunnel routes (`inventory.alhamaz.me`), and container allocations (`SERV_VLAN`) into `NETWORK_CONTEXT.md`. |
 

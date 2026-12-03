@@ -1,5 +1,7 @@
 # Session Log: letgolist
 
+> **Path Mapping Note (2026-11-24 `opsCore` migration):** Historical entries below were logged on `theCore` (Windows 11) and reference `C:\Users\alihm\Projects\*` and `C:\Users\alihm\.gemini\*`. On `opsCore` (Ubuntu 26.04.1 LTS), those paths map to `/home/alhamz/Projects/*` and `/home/alhamz/.gemini/*`.
+
 All events, architecture decisions, and verification outputs are recorded chronologically in this append-only log.
 
 ---
@@ -409,3 +411,13 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Updated syndication links to `/l/<public_token>.html` and rebuilt 24 active bundles in `syndication_bundles/`.
   - Added CLI commands `links`, `channels`, `sold`, and `post` (Playwright persistent-profile form pre-filler).
 - **Verification:** `node --test test/generator.test.js test/syndication.test.js test/channels.test.js test/feedback.test.js` passed (7/7). `node bin/letgo.js build` rendered 31 scattered pages; `node bin/letgo.js export-all` exported 24 active bundles.
+
+---
+
+## 2026-12-03T13:16:00-05:00 — iMaCore (macOS) Migration Baseline Reconciliation
+
+- **Context:** Workspace migrated from `opsCore` (Ubuntu 26.04.1 LTS, `/home/alhamz/Projects/letgolist`) to `iMaCore` (macOS, `/Users/alhamz/Projects/letgolist`).
+- **Actions Executed:**
+  - Updated canonical host and workspace paths from `theCore` / `opsCore` (`/home/alhamz/Projects/*`) to `iMaCore` (`/Users/alhamz/Projects/*`) across `PROJECT_STATE.md`, `PROJECT_INTERFACE.md`, `project-manifest.json`, `FEEDBACK.md`, and `src/core/feedback.js`.
+  - Verified macOS platform handling (`process.platform === 'darwin'` -> `open`) in `bin/letgo.js`.
+  - Removed empty untracked `package-lock.json` and restored test-mutated `data/inventory.json` and `data/clearance_vault.json`.

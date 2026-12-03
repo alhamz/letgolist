@@ -1,6 +1,6 @@
 # Product Feedback & Anomaly Ledger: letgolist
 
-> **Canonical Host:** `theCore` (`10.23.40.3`)
+> **Canonical Host:** `iMaCore` (macOS)
 > **Machine Ledger:** `data/feedback.jsonl`
 > **Last Synchronized:** 2026-11-10T21:22:48.244Z
 

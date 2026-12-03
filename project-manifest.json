@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "project_name": "letgolist",
-  "canonical_host": "theCore (10.23.40.3)",
-  "canonical_workspace": "c:\\Users\\alihm\\Projects\\letgolist",
+  "canonical_host": "iMaCore (macOS)",
+  "canonical_workspace": "/Users/alhamz/Projects/letgolist",
   "version": "1.0.0",
   "description": "Circular Asset Liquidation, Personal Inventory Sidelining, and Regional Market Intelligence",
   "state_document": "PROJECT_STATE.md",
@@ -20,7 +20,7 @@
   },
   "integration_targets": {
     "pagesCloudflare": {
-      "path": "c:\\Users\\alihm\\Projects\\pagesCloudflare",
+      "path": "/Users/alhamz/Projects/pagesCloudflare",
       "method": "static_json_ingest",
       "endpoint": "portfolio.alhamaz.me"
     },
