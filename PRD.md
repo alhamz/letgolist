@@ -88,3 +88,15 @@ In alignment with Section 6 of Universal Agent Governance, `letgolist` enforces 
 1. **As a Client of `piiScrub`:** `letgolist` stages structured telemetry on false positives, false negatives, and asset-specific identifier edge cases, delivering it through `piiScrub`'s self-designed client intake protocol.
 2. **For Clients of `letgolist`:** `letgolist` establishes its own public feedback intake contract (`feedback/inbox/` and CLI `--feedback`), enabling downstream consumers (e.g. `pagesCloudflare`, `reachMe`, warehouse management clients) to submit product improvement data, schema gap requests, and synchronization telemetry back to `letgolist`.
 
+
+---
+
+## 8. Multi-User Upload Portal & Central Homelab Identity (Phase 2/3 Architecture)
+
+1. **Internal Operator Hub (`http://letgo.AlHaLaN` on `CT 600`):**
+   - `adminServer.js` + `admin/index.html` run always-on inside `CT 600` (`10.23.45.140`, `SERV_VLAN`) behind Nginx (`:80 -> 127.0.0.1:4173`), resolved internally by OPNsense (`wall`) Unbound DNS.
+   - Public `letgolist.pages.dev` remains strictly zero-disclosure (`/l/<public_token>.html` capability URLs only).
+2. **Direct Upload & End-to-End Publishing:**
+   - Move from folder-drop-only intake to a web upload UI on `http://letgo.AlHaLaN` where Admin and invited contributors upload item photos/details directly into `letgolist`, triggering automated visual/spec analysis, market pricing, channel advice, and multi-channel publishing (Facebook Marketplace, Kijiji, eBay) with 4-week High $\rightarrow$ Mid $\rightarrow$ Low + Day-14 fresh-repost rotation.
+3. **Central Homelab Identity / SSO (`REQ-20261208-005`):**
+   - Pending `infraEng` consultation on a lightweight central IdP/SSO module for all `.AlHaLaN` home services (`letgolist`, `reachMe`, `earlyDays`, `mediaCore`, `syncServe`), supporting Admin-issued user invitations and role-based access (`admin` vs `contributor`).

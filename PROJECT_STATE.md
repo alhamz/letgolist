@@ -74,7 +74,13 @@ Total scanned items: **11 top-level categories**, 34 curated lots:
   - Enriched specifications, exact manufacturer identifiers, and safety expiry compliance dates for all 3 liquidated car seats (Cosco Go Time Booster Model 35012434C expiry July 2028; Evenflo Triumph; Harmony Commander Deluxe).
   - Implemented Cloudflare Pages `_redirects` and static HTML redirect fallback stubs (`/carseats-ahmedbooster` -> `/carseats-highback-booster`) for zero broken links or legacy PII exposure.
   - Dual-branch Git synchronization: pushes mirrored to both `origin/master` and `origin/main` to guarantee Cloudflare Pages builds from the latest production state regardless of default branch tracking.
-- [ ] **Milestone 6: Commercial & Warehouse Expansion API** (Barcode/QR, batch status transitions, webhook ingress).
+- [x] **Milestone 5.4: Internal `CT 600` Operator Portal, Multi-Channel Posting & 4-Week Rotation (Completed)**
+  - Added `ChannelAdvisor` (`src/analytics/channelAdvisor.js`, `letgo advise`) with Milton/Halton/GTA Reddit & local market channel scoring (FB Marketplace, Kijiji, eBay, Karrot, RFD BST, Play It Again Sports).
+  - Installed Playwright + Chromium; added FB Marketplace `--draft` auto-save + macOS notifications, Kijiji 2-step + eBay pre-fill, auto-URL capture, and `post-all` batch staging (`src/automation/assistedPoster.js`).
+  - Added `OneDriveSync` (`src/scanner/oneDriveSync.js`, `letgo sync [--dry-run]`) and `RotationScheduler` (`src/analytics/rotationScheduler.js`, `letgo rotate [--apply]`, 4-week High->Mid->Low + Day-14 fresh repost).
+  - Added `letgo report` simplified status reporter and `SdClient` (`src/core/sdClient.js`, `letgo sd`) for `http://sd.AlHaLaN`.
+  - Deployed `adminServer.js` + `admin/index.html` to `CT 600` (`10.23.45.140` on `servCore`) via `REQ-20261208-004` (`http://letgo.AlHaLaN`, `nginx :80 -> 127.0.0.1:4173`, `letgolist.service` ~52.5 MB RAM, `npm run deploy:ct600`).
+- [ ] **Milestone 6: Multi-User Upload Portal, Central Homelab ID (`REQ-20261208-005`) & Warehouse Expansion** (Web upload UI on `http://letgo.AlHaLaN`, Admin + invited contributors via `infraEng` central `.AlHaLaN` SSO/IdP, barcode/QR labels, batch status transitions).
 
 ---
 

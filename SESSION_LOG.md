@@ -475,3 +475,10 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Installed `nodejs` (`v20.19.2`) and `nginx` (`1.26.3`) via `/usr/local/sbin/letgolist-appctl`.
   - Deployed `deploy/letgolist.nginx.conf` (`:80 -> 127.0.0.1:4173`) and `deploy/letgolist.service` (`User=letgolist`, `letgo.js admin --no-open`, ~52.5 MB RAM).
   - Verified live HTTP `200` on `http://letgo.AlHaLaN/` (`GET /` and `GET /api/items`) and `GET /api/rotate`.
+
+---
+
+## 2026-12-08T16:43:00-05:00 — Central Homelab Identity Proposal (`REQ-20261208-005`) & Roadmap Documentation
+
+- **Submitted Consultation Ticket `REQ-20261208-005` (`DIAG-READONLY`):** Proposed a central Identity / SSO module across `.AlHaLaN` home services (`letgolist`, `reachMe`, `earlyDays`, `mediaCore`, `syncServe`) to `infraEng` for Admin + invited contributor access on `http://letgo.AlHaLaN`.
+- **Documentation Sync:** Updated `PRD.md` (Section 8: Multi-User Upload Portal & Central Homelab Identity) and `PROJECT_STATE.md` (Milestone 5.4 completed, Milestone 6 scoped for web upload UI + central SSO).
