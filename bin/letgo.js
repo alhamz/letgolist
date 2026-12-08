@@ -18,6 +18,7 @@ import { PageGenerator } from '../src/generator/pageGenerator.js';
 import { SyndicationExporter } from '../src/syndication/exporter.js';
 import { AssistedPoster } from '../src/automation/assistedPoster.js';
 import { AdminServer } from '../src/server/adminServer.js';
+import { ChannelAdvisor } from '../src/analytics/channelAdvisor.js';
 
 const VERSION = '1.0.0';
 
@@ -42,7 +43,8 @@ COMMANDS:
   render <id>            Render a scattered standalone HTML page for a specific item
   links                  List active items with their scattered /l/<token>.html URLs and channel status
   channels <id|list>     View or update live marketplace URLs/IDs (--fb=URL --kijiji=URL --ebay=ID)
-  post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji
+  post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji|ebay
+  advise [id]            Show local Milton/GTA channel & exposure recommendations (from community & market data)
   sold <id>              Mark item sold, re-render public page, and flag other channels for delisting
   pii-audit              Run piiScrub audit over all inventory records to ensure zero PII leakage
   pii-feedback submit    Submit upstream product feedback / edge case report to piiScrub
@@ -574,6 +576,38 @@ function handleExportAll(args) {
   console.log(`  • Copy/paste ready for Facebook Marketplace, Kijiji, and eBay.\n`);
 }
 
+function handleAdvise(args) {
+  const store = new InventoryStore();
+  const advisor = new ChannelAdvisor();
+  const db = store.read();
+  const targetId = args[0] && !args[0].startsWith('-') ? args[0] : null;
+
+  const targets = targetId
+    ? db.items.filter(i => i.id === targetId)
+    : db.items.filter(i => i.status === 'active');
+
+  if (targets.length === 0) {
+    console.error(targetId ? `Item "${targetId}" not found.` : 'No active items found.');
+    process.exit(1);
+  }
+
+  for (const item of targets) {
+    const rec = advisor.recommend(item);
+    console.log(`\n=== Channel & Exposure Advice: ${item.id} (${item.title}) ===`);
+    console.log(`Locality: ${rec.locality} | Primary: ${rec.primary_channel.toUpperCase()}`);
+    for (const ch of rec.recommendations) {
+      console.log(`  • [${ch.score}/100] ${ch.label} (${ch.fit}): ${ch.reason}`);
+    }
+    console.log(`  Up-and-Coming / Niche Apps:`);
+    for (const app of rec.up_and_coming_apps) {
+      console.log(`    - ${app.app} (${app.fit}): ${app.reason}`);
+    }
+  }
+  console.log(`\nLocal Safety & Payment Tips:`);
+  advisor.recommend(targets[0]).local_safety_tips.forEach(t => console.log(`  • ${t}`));
+  console.log('');
+}
+
 async function handleAdmin(args) {
   let port = 4173;
   let openBrowser = true;
@@ -645,6 +679,9 @@ async function main() {
       break;
     case 'post':
       await handlePost(args.slice(1));
+      break;
+    case 'advise':
+      handleAdvise(args.slice(1));
       break;
     case 'export':
       handleExport(args.slice(1));

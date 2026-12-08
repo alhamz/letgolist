@@ -26,5 +26,8 @@
     "facebook-marketplace"
   ],
   "author": "theCore",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
 }

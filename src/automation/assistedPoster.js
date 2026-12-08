@@ -66,9 +66,6 @@ export class AssistedPoster {
    */
   async launchAssistedPost(item, channel) {
     const payload = this.buildPostingPayload(item, channel);
-    if (payload.channel === 'ebay') {
-      throw new Error('eBay uses API/Seller Hub flow rather than local browser form-fill. Use `export <id> --channel=ebay`.');
-    }
 
     let playwright;
     try {
@@ -94,6 +91,9 @@ export class AssistedPoster {
     } else if (payload.channel === 'kijiji') {
       await page.goto('https://www.kijiji.ca/p-select-category.html', { waitUntil: 'domcontentloaded' });
       await this._tryFillKijiji(page, payload);
+    } else if (payload.channel === 'ebay') {
+      await page.goto('https://www.ebay.ca/sl/sell', { waitUntil: 'domcontentloaded' });
+      await this._tryFillEbay(page, payload);
     }
 
     return {
@@ -129,8 +129,33 @@ export class AssistedPoster {
       if (await titleInput.count()) {
         await titleInput.fill(payload.title);
       }
+      const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"]').first();
+      if (await descInput.count()) {
+        await descInput.fill(payload.description);
+      }
+      const priceInput = page.locator('#PriceAmount, input[name="postAdForm.priceAmount"]').first();
+      if (await priceInput.count()) {
+        await priceInput.fill(payload.price);
+      }
+      if (payload.photoPaths.length > 0) {
+        const fileInput = page.locator('input[type="file"]').first();
+        if (await fileInput.count()) {
+          await fileInput.setInputFiles(payload.photoPaths.slice(0, 10));
+        }
+      }
     } catch {
       // Category selection or login wall — leave browser open.
+    }
+  }
+
+  async _tryFillEbay(page, payload) {
+    try {
+      const searchInput = page.locator('input[placeholder*="Tell us what you" i], input[aria-label*="Tell us what you" i], input[name="q"]').first();
+      if (await searchInput.count()) {
+        await searchInput.fill(payload.title);
+      }
+    } catch {
+      // Login wall or Seller Hub layout shift — leave browser open with payload printed.
     }
   }
 }
