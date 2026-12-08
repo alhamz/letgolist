@@ -12,6 +12,7 @@ import { PageGenerator } from '../generator/pageGenerator.js';
 import { SyndicationExporter } from '../syndication/exporter.js';
 import { ChannelAdvisor } from '../analytics/channelAdvisor.js';
 import { AssistedPoster } from '../automation/assistedPoster.js';
+import { OneDriveSync } from '../scanner/oneDriveSync.js';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -189,7 +190,17 @@ export class AdminServer {
           this._sendJson(res, 404, { error: `Item not found: ${body.id}` });
           return;
         }
-        const result = await this.poster.launchAssistedPost(item, body.channel);
+        const result = await this.poster.launchAssistedPost(item, body.channel, {
+          mode: body.mode || 'review',
+        });
+        this._sendJson(res, 200, result);
+        return;
+      }
+
+      if (req.method === 'POST' && urlPath === '/api/sync') {
+        const body = await this._readJsonBody(req);
+        const syncer = new OneDriveSync({ projectRoot: this.projectRoot });
+        const result = syncer.sync({ dryRun: Boolean(body.dryRun) });
         this._sendJson(res, 200, result);
         return;
       }

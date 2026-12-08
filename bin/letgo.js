@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { CatalogScanner } from '../src/scanner/scanner.js';
 import { IntakeManager } from '../src/scanner/intake.js';
+import { OneDriveSync } from '../src/scanner/oneDriveSync.js';
 import { InventoryStore } from '../src/model/schema.js';
 import { PiiClient } from '../src/security/piiClient.js';
 import { FeedbackManager } from '../src/core/feedback.js';
@@ -31,6 +32,7 @@ USAGE:
 
 COMMANDS:
   scan                   Scan the Sales/ folder and index candidate item lots into data/inventory.json
+  sync [--dry-run]       Diff OneDrive Sales/ vs local Sales/, pull new items, convert HEIC, and scan
   intake [list|group]    List staged media in Sales/Intake/ or group files into Sales/<Category>/<Name>/
   status                 Display inventory summary, counts, and sidelining statistics
   curate [id]            Run interactive curation wizard for all draft items, or a specific item ID
@@ -43,7 +45,7 @@ COMMANDS:
   render <id>            Render a scattered standalone HTML page for a specific item
   links                  List active items with their scattered /l/<token>.html URLs and channel status
   channels <id|list>     View or update live marketplace URLs/IDs (--fb=URL --kijiji=URL --ebay=ID)
-  post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji|ebay
+  post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji|ebay [--draft]
   advise [id]            Show local Milton/GTA channel & exposure recommendations (from community & market data)
   sold <id>              Mark item sold, re-render public page, and flag other channels for delisting
   pii-audit              Run piiScrub audit over all inventory records to ensure zero PII leakage
@@ -220,6 +222,29 @@ function handleScan() {
 
   console.log(`Scan complete! Discovered ${result.total_lots_discovered} item lots (${result.created_count} new, ${result.updated_count} refreshed).`);
   handleStatus();
+}
+
+function handleSync(args) {
+  const dryRun = args.includes('--dry-run');
+  const sourceFlag = args.find(a => a.startsWith('--source='));
+  const sourceDir = sourceFlag ? sourceFlag.slice('--source='.length) : undefined;
+  const syncer = new OneDriveSync({ sourceDir });
+
+  const res = syncer.sync({ dryRun });
+  if (dryRun) {
+    console.log(`\n=== OneDrive Sales Diff (dry-run) ===`);
+    console.log(`Source: ${res.sourceDir}`);
+    console.log(`New folders (${res.newFolders.length}): ${res.newFolders.join(', ') || 'none'}`);
+    console.log(`New files (${res.newFiles.length}): ${res.newFiles.join(', ') || 'none'}\n`);
+    return;
+  }
+
+  console.log(`\n=== OneDrive Sales Sync Complete ===`);
+  console.log(`Copied: ${res.copiedFiles.length} file(s) | HEIC->JPG converted: ${res.convertedFiles.length}`);
+  if (res.newDraftIds.length > 0) {
+    console.log(`New draft lot(s): ${res.newDraftIds.join(', ')}`);
+  }
+  console.log('');
 }
 
 function handleIntake(args) {
@@ -522,8 +547,9 @@ async function handlePost(args) {
     process.exit(1);
   }
 
+  const draft = args.includes('--draft');
   const poster = new AssistedPoster();
-  const res = await poster.launchAssistedPost(item, channel);
+  const res = await poster.launchAssistedPost(item, channel, { mode: draft ? 'draft' : 'review' });
   console.log(JSON.stringify(res, null, 2));
 }
 
@@ -649,6 +675,9 @@ async function main() {
   switch (cmd) {
     case 'scan':
       handleScan();
+      break;
+    case 'sync':
+      handleSync(args.slice(1));
       break;
     case 'intake':
       handleIntake(args.slice(1));

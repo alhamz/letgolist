@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { CatalogScanner } from '../src/scanner/scanner.js';
 import { IntakeManager } from '../src/scanner/intake.js';
+import { OneDriveSync } from '../src/scanner/oneDriveSync.js';
 
 function createTempWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'letgolist-intake-'));
@@ -78,6 +79,33 @@ test('IntakeManager rejects Intake as target category and path traversal', () =>
       () => intake.stageLot({ category: '..', name: 'Bad', files: 'all' }),
       /Invalid category/
     );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('OneDriveSync diffs and copies only new folders while skipping Intake and legacy aliases', () => {
+  const root = createTempWorkspace();
+  const cloudSales = join(root, 'cloud_sales');
+  try {
+    mkdirSync(join(cloudSales, 'Fitness', 'Kettlebell'), { recursive: true });
+    mkdirSync(join(cloudSales, 'CarSeats', 'AhmedBooster'), { recursive: true });
+    mkdirSync(join(cloudSales, 'Intake'), { recursive: true });
+
+    writeFileSync(join(cloudSales, 'Fitness', 'Kettlebell', 'kb1.jpg'), 'kb-jpg');
+    writeFileSync(join(cloudSales, 'CarSeats', 'AhmedBooster', 'ab.jpg'), 'ab-jpg');
+    writeFileSync(join(cloudSales, 'Intake', 'loose.jpg'), 'loose-jpg');
+
+    const syncer = new OneDriveSync({ projectRoot: root, sourceDir: cloudSales });
+    const dry = syncer.sync({ dryRun: true });
+    assert.deepEqual(dry.newFolders, ['Fitness/Kettlebell']);
+    assert.deepEqual(dry.newFiles, ['Fitness/Kettlebell/kb1.jpg']);
+    assert.equal(existsSync(join(root, 'Sales', 'Fitness', 'Kettlebell', 'kb1.jpg')), false);
+
+    const live = syncer.sync({ dryRun: false, convertHeic: false });
+    assert.deepEqual(live.copiedFiles, ['Fitness/Kettlebell/kb1.jpg']);
+    assert.deepEqual(live.newDraftIds, ['fitness-kettlebell']);
+    assert.equal(existsSync(join(root, 'Sales', 'CarSeats', 'AhmedBooster', 'ab.jpg')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

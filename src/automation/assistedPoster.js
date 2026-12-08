@@ -7,6 +7,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SyndicationExporter } from '../syndication/exporter.js';
+import { InventoryStore } from '../model/schema.js';
 
 export class AssistedPoster {
   constructor(options = {}) {
@@ -62,9 +63,12 @@ export class AssistedPoster {
 
   /**
    * Launches a persistent Chromium session (logged-in cookies preserved in .playwright-profile/)
-   * and pre-fills the marketplace form, leaving the final Publish click to the operator.
+   * and pre-fills the marketplace form.
+   * - mode='draft': attempts to click Save Draft (on Facebook), records 'draft_saved', and closes browser.
+   * - mode='review': leaves browser open for operator Publish and auto-captures live listing URL on redirect.
    */
-  async launchAssistedPost(item, channel) {
+  async launchAssistedPost(item, channel, options = {}) {
+    const mode = options.mode || 'review';
     const payload = this.buildPostingPayload(item, channel);
 
     let playwright;
@@ -84,10 +88,44 @@ export class AssistedPoster {
     });
 
     const page = context.pages()[0] || await context.newPage();
+    const store = new InventoryStore({ projectRoot: this.projectRoot });
+
+    // Auto-capture live listing URL when user clicks Publish and the marketplace redirects
+    page.on('framenavigated', frame => {
+      if (frame !== page.mainFrame()) return;
+      const url = frame.url();
+      const isLive =
+        (payload.channel === 'facebook' && /facebook\.com\/marketplace\/item\/\d+/.test(url)) ||
+        (payload.channel === 'kijiji' && /kijiji\.ca\/v-/.test(url)) ||
+        (payload.channel === 'ebay' && /ebay\.(ca|com)\/itm\/\d+/.test(url));
+      if (isLive) {
+        try {
+          store.updateChannelState(item.id, payload.channel, { status: 'listed', url });
+          console.log(`\n✔ Auto-captured live ${payload.channel} listing URL for ${item.id}: ${url}`);
+        } catch {
+          // Non-fatal if item store is locked/missing
+        }
+      }
+    });
 
     if (payload.channel === 'facebook') {
       await page.goto('https://www.facebook.com/marketplace/create/item', { waitUntil: 'domcontentloaded' });
       await this._tryFillFacebook(page, payload);
+      if (mode === 'draft') {
+        const saved = await this._trySaveFacebookDraft(page);
+        if (saved) {
+          store.updateChannelState(item.id, 'facebook', {
+            status: 'draft_saved',
+            url: 'https://www.facebook.com/marketplace/you/selling',
+          });
+          await context.close();
+          return {
+            status: 'draft_saved',
+            message: `Saved Facebook Marketplace draft for ${item.id}. Review & publish at https://www.facebook.com/marketplace/you/selling`,
+            payload,
+          };
+        }
+      }
     } else if (payload.channel === 'kijiji') {
       await page.goto('https://www.kijiji.ca/p-select-category.html', { waitUntil: 'domcontentloaded' });
       await this._tryFillKijiji(page, payload);
@@ -98,9 +136,26 @@ export class AssistedPoster {
 
     return {
       status: 'ready_for_review',
-      message: `Browser opened for ${payload.channel}. Review pre-filled fields, click Publish, then record the URL with: node bin/letgo.js channels ${item.id} --${payload.channel}=<LISTING_URL>`,
+      message: `Browser opened for ${payload.channel}. Review pre-filled fields, click Publish (URL auto-saves on redirect), or record manually with: node bin/letgo.js channels ${item.id} --${payload.channel}=<LISTING_URL>`,
       payload,
     };
+  }
+
+  async _trySaveFacebookDraft(page) {
+    try {
+      const draftBtn = page.locator('div[role="button"]:has-text("Save Draft"), button:has-text("Save Draft"), [aria-label="Save Draft"]').first();
+      if (await draftBtn.count()) {
+        const disabled = await draftBtn.getAttribute('aria-disabled');
+        if (disabled !== 'true') {
+          await draftBtn.click();
+          await page.waitForTimeout(1500);
+          return true;
+        }
+      }
+    } catch {
+      // Fall back to leaving browser open for manual review/draft save
+    }
+    return false;
   }
 
   async _tryFillFacebook(page, payload) {
