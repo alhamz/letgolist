@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node bin/letgo.js",
+    "report": "node bin/letgo.js report",
     "scan": "node bin/letgo.js scan",
     "intake": "node bin/letgo.js intake",
     "curate": "node bin/letgo.js curate",

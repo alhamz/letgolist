@@ -36,6 +36,7 @@ COMMANDS:
   sync [--dry-run]       Diff OneDrive Sales/ vs local Sales/, pull new items, convert HEIC, and scan
   intake [list|group]    List staged media in Sales/Intake/ or group files into Sales/<Category>/<Name>/
   status                 Display inventory summary, counts, and sidelining statistics
+  report                 Show simplified operator status report (live, drafts, rotation due, unlisted queue)
   curate [id]            Run interactive curation wizard for all draft items, or a specific item ID
   curate --list          List all draft items awaiting curation and missing attributes
   curate --json=<file>   Apply non-interactive batch curation updates from a JSON file ({ id, ... } or [...])
@@ -190,6 +191,68 @@ function handlePiiFeedback(args) {
     console.error(`Error delivering feedback to piiScrub: ${err.message}`);
     process.exit(1);
   }
+}
+
+function handleReport() {
+  const store = new InventoryStore();
+  const scheduler = new RotationScheduler();
+  const db = store.read();
+  const items = db.items;
+
+  const active = items.filter(i => i.status === 'active');
+  const sold = items.filter(i => i.status === 'sold');
+  const inUse = items.filter(i => i.status === 'in_use');
+  const drafts = items.filter(i => i.status === 'draft');
+
+  const live = active.filter(i => Object.values(i.channels || {}).some(c => c?.status === 'listed'));
+  const fbDrafts = active.filter(i => i.channels?.facebook?.status === 'draft_saved');
+  const unlisted = active.filter(i => {
+    const ch = i.channels || {};
+    return !Object.values(ch).some(c => c?.status === 'listed' || c?.status === 'draft_saved');
+  });
+  const rotations = scheduler.evaluateAll(items);
+  const due = rotations.filter(r => r.priceActionDue || r.repostDue);
+
+  console.log(`\n==================== letgolist Operator Report ====================`);
+  console.log(`  Active: ${active.length} ($${db.summary.total_estimated_value} CAD) | Sold: ${sold.length} | In-Use: ${inUse.length} | Drafts: ${drafts.length}`);
+  console.log(`  Live Listed: ${live.length} | FB Drafts Saved: ${fbDrafts.length} | Unlisted Queue: ${unlisted.length} | Rotation Due: ${due.length}`);
+  console.log(`===================================================================\n`);
+
+  if (live.length > 0) {
+    console.log(`LIVE LISTINGS (${live.length}):`);
+    for (const item of live) {
+      const rot = rotations.find(r => r.id === item.id);
+      const chList = Object.entries(item.channels || {})
+        .filter(([, c]) => c?.status === 'listed')
+        .map(([k, c]) => `${k}: ${c.url || 'listed'}`)
+        .join(' | ');
+      console.log(`  • ${item.id} — $${item.pricing?.active_price || 0} CAD (Day ${rot?.daysListed ?? 0}, ${rot?.phase || 'W1_HIGH'})`);
+      console.log(`    ${chList}`);
+    }
+    console.log('');
+  }
+
+  if (fbDrafts.length > 0) {
+    console.log(`FACEBOOK DRAFTS SAVED (${fbDrafts.length} — ready to review & publish):`);
+    for (const item of fbDrafts) {
+      console.log(`  • ${item.id} — $${item.pricing?.active_price || 0} CAD (${item.title})`);
+    }
+    console.log('');
+  }
+
+  if (due.length > 0) {
+    console.log(`ROTATION ACTIONS DUE (${due.length}):`);
+    for (const r of due) {
+      const actions = [];
+      if (r.priceActionDue) actions.push(`price $${r.currentPrice} -> $${r.recommendedPrice}`);
+      if (r.repostDue) actions.push('fresh repost (14d+)');
+      console.log(`  • ${r.id}: ${actions.join(' + ')}`);
+    }
+    console.log('');
+  }
+
+  console.log(`UNLISTED ACTIVE QUEUE: ${unlisted.length} item(s)`);
+  console.log(`Dashboard: open-admin.command (http://127.0.0.1:4173)\n`);
 }
 
 function handleStatus() {
@@ -747,6 +810,9 @@ async function main() {
       break;
     case 'status':
       handleStatus();
+      break;
+    case 'report':
+      handleReport();
       break;
     case 'curate':
       await handleCurate(args.slice(1));
