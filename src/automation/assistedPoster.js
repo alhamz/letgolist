@@ -157,7 +157,7 @@ export class AssistedPoster {
         };
       }
     } else if (payload.channel === 'kijiji') {
-      await this._tryFillKijiji(page, payload);
+      await this._tryFillKijiji(page, payload, item);
     } else if (payload.channel === 'ebay') {
       await this._tryFillEbay(page, payload);
     }
@@ -342,7 +342,7 @@ export class AssistedPoster {
     }
   }
 
-  async _tryFillKijiji(page, payload) {
+  async _tryFillKijiji(page, payload, item = {}) {
     try {
       // Step 1 (/p-select-category.html): fill Ad Title (64 char Kijiji limit) and click Next
       const titleInput = page.locator('#AdTitleForm, input[name="postAdForm.title"], textarea[name="postAdForm.title"], input[placeholder*="What are you selling" i]').first();
@@ -355,18 +355,47 @@ export class AssistedPoster {
         await nextBtn.click();
       }
 
-      // Step 1b: Kijiji reveals "Suggested category" card (may be button, <a>, or div[role="button"] with SVG chevron)
-      const suggestedHeading = page.getByText('Suggested category', { exact: false }).first();
-      await suggestedHeading.waitFor({ state: 'visible', timeout: 8000 });
-      const suggestedCard = page
-        .locator('xpath=//*[normalize-space(.)="Suggested category"]/following::*[self::button or self::a or @role="button"][1]')
-        .first();
-      if (await suggestedCard.count()) {
-        await suggestedCard.click();
+      // Step 1b: Try Kijiji "Suggested category" card first, otherwise walk manual category tree
+      let selected = false;
+      try {
+        const suggestedHeading = page.getByText('Suggested category', { exact: false }).first();
+        await suggestedHeading.waitFor({ state: 'visible', timeout: 3500 });
+        const suggestedCard = page
+          .locator('xpath=//*[normalize-space(.)="Suggested category"]/following::*[self::button or self::a or @role="button"][1]')
+          .first();
+        if (await suggestedCard.count()) {
+          await suggestedCard.click();
+          selected = true;
+        }
+      } catch {
+        // Fall through to manual category path
       }
 
+      if (!selected) {
+        const catLower = String(item.category || '').toLowerCase();
+        const manualPath = catLower.includes('fitness')
+          ? ['Buy & Sell', 'Sporting Goods & Exercise', 'Exercise Equipment']
+          : catLower.includes('laptop')
+            ? ['Buy & Sell', 'Computers']
+            : catLower.includes('phone')
+              ? ['Buy & Sell', 'Phones']
+              : catLower.includes('tablet')
+                ? ['Buy & Sell', 'iPads & Tablets']
+                : ['Buy & Sell'];
+
+        for (const stepText of manualPath) {
+          const stepEl = page.getByText(stepText, { exact: true }).first();
+          await stepEl.waitFor({ state: 'visible', timeout: 6000 });
+          await stepEl.click();
+          await page.waitForTimeout(600);
+        }
+      }
+
+      // Wait for Step 2 (/p-post-ad.html) navigation before locating Description
+      await page.waitForURL(/\/p-post-ad\.html/, { timeout: 15000 });
+
       // Step 2 (/p-post-ad.html): wait for description field before filling details & photos
-      const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"], textarea').first();
+      const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"], textarea[aria-label*="Description" i]').first();
       await descInput.waitFor({ state: 'visible', timeout: 10000 });
       await descInput.fill(payload.description);
 

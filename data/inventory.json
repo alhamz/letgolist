@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-12-08T22:27:47.330Z",
+  "last_updated": "2026-12-08T22:44:03.184Z",
   "summary": {
     "total_items": 34,
     "active_listings": 28,
     "in_use_items": 1,
     "sidelined_items": 0,
     "sold_items": 5,
-    "total_estimated_value": 4675,
+    "total_estimated_value": 4805,
     "circular_ewaste_diverted_kg": 134.8
   },
   "items": [
@@ -3581,10 +3581,10 @@
           "last_synced_at": "2026-12-08T18:48:53.228Z"
         },
         "kijiji": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
+          "status": "listed",
+          "url": "https://www.kijiji.ca/v-exercise-equipment/oakville-halton-region/standard-1-chrome-threaded-barbell-&-pair-of-spinlock-dumbbell/1747249000",
+          "posted_at": "2026-12-08T22:36:47.751Z",
+          "last_synced_at": "2026-12-08T22:36:48.280Z"
         },
         "ebay": {
           "status": "not_listed",
@@ -3595,7 +3595,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.169Z",
-      "updated_at": "2026-12-08T22:27:42.129Z"
+      "updated_at": "2026-12-08T22:36:48.280Z"
     },
     {
       "id": "fitness-stand",
@@ -3697,10 +3697,10 @@
           "last_synced_at": "2026-12-08T18:48:53.225Z"
         },
         "kijiji": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
+          "status": "listed",
+          "url": "https://www.kijiji.ca/v-exercise-equipment/oakville-halton-region/adjustable-steel-squat-&-bench-press-rack-stand-with-spotter-arm/1747248835",
+          "posted_at": "2026-12-08T22:32:02.152Z",
+          "last_synced_at": "2026-12-08T22:32:02.964Z"
         },
         "ebay": {
           "status": "not_listed",
@@ -3711,12 +3711,12 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.171Z",
-      "updated_at": "2026-12-08T22:27:42.119Z"
+      "updated_at": "2026-12-08T22:32:02.964Z"
     },
     {
       "id": "fitness-weights",
       "sku": "LGL-OTH-WEIGHTS-792",
-      "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)",
+      "title": "233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates)",
       "category": "Fitness & Sports",
       "brand": "York Barbell / Weider",
       "model": "Standard 1\" Hole Weight Plates Lot",
@@ -3737,16 +3737,17 @@
         "inferred_from_path": "Fitness/Weights",
         "media_count": 8,
         "hole_diameter": "1-inch standard center bore",
-        "cast_iron_plates": "York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates",
-        "vinyl_plates": "York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)",
+        "cast_iron_plates": "2x York Barbell 25 lb black (50 lb), 2x silver 10 lb 3-grip (20 lb), 8x Weider 5 kg black (~88 lb / 40 kg), 1x York Barbell 5 lb green (5 lb) — 163 lb iron total",
+        "vinyl_plates": "4x York Barbell 10 lb (40 lb), 4x York Barbell 5 lb (20 lb), 4x York Barbell 2.5 lb (10 lb) — 70 lb vinyl total",
         "cosmetic_notes": "Normal surface patina/wear on vintage cast iron; vinyl shells intact",
-        "weight_kg": 55,
+        "weight_kg": 105.7,
         "fulfillment": "Local Pickup (Milton, ON - Neutral Public Landmark)",
         "related_items": [
           "fitness-dumbell-barbell",
           "fitness-stand",
           "fitness-bench"
-        ]
+        ],
+        "total_plates": "25 plates (~233 lb / 105.7 kg total)"
       },
       "clearance_identifiers": {
         "tokenized_tags": [],
@@ -3754,10 +3755,10 @@
       },
       "pricing": {
         "currency": "CAD",
-        "fast_liquidation": 75,
-        "fair_market": 100,
-        "optimistic_anchor": 130,
-        "active_price": 130
+        "fast_liquidation": 165,
+        "fair_market": 215,
+        "optimistic_anchor": 260,
+        "active_price": 260
       },
       "circular_metrics": {
         "estimated_weight_kg": 1,
@@ -3779,8 +3780,8 @@
       },
       "syndication": {
         "facebook": {
-          "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)",
-          "description": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)\n\nCondition: GOOD\n\nKey Specs & Details:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
+          "title": "233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates)",
+          "description": "233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates)\n\nCondition: GOOD\n\nKey Specs & Details:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: 2x York Barbell 25 lb black (50 lb), 2x silver 10 lb 3-grip (20 lb), 8x Weider 5 kg black (~88 lb / 40 kg), 1x York Barbell 5 lb green (5 lb) — 163 lb iron total\n• vinyl plates: 4x York Barbell 10 lb (40 lb), 4x York Barbell 5 lb (20 lb), 4x York Barbell 2.5 lb (10 lb) — 70 lb vinyl total\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 105.7\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n• total plates: 25 plates (~233 lb / 105.7 kg total)\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
           "tags": [
             "Fitness & Sports",
             "York Barbell / Weider",
@@ -3788,8 +3789,8 @@
           ]
         },
         "kijiji": {
-          "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl) - Milton (L9T area)",
-          "description": "For sale: York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl) in good condition.\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
+          "title": "233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates) - Milton (L9T area)",
+          "description": "For sale: 233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates) in good condition.\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: 2x York Barbell 25 lb black (50 lb), 2x silver 10 lb 3-grip (20 lb), 8x Weider 5 kg black (~88 lb / 40 kg), 1x York Barbell 5 lb green (5 lb) — 163 lb iron total\n• vinyl plates: 4x York Barbell 10 lb (40 lb), 4x York Barbell 5 lb (20 lb), 4x York Barbell 2.5 lb (10 lb) — 70 lb vinyl total\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 105.7\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n• total plates: 25 plates (~233 lb / 105.7 kg total)\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
           "tags": [
             "Fitness & Sports",
             "York Barbell / Weider",
@@ -3799,8 +3800,8 @@
           ]
         },
         "ebay": {
-          "title": "York Barbell / Weider Standard 1\" Hole Weight Plates Lot York Barbell & Weider S",
-          "description": "Item: York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)\nBrand: York Barbell / Weider\nModel: Standard 1\" Hole Weight Plates Lot\nCondition: good\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nShipping: Worldwide / North America tracked shipping available.",
+          "title": "York Barbell / Weider Standard 1\" Hole Weight Plates Lot 233 lb Standard 1\" Weig",
+          "description": "Item: 233 lb Standard 1\" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates)\nBrand: York Barbell / Weider\nModel: Standard 1\" Hole Weight Plates Lot\nCondition: good\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: 2x York Barbell 25 lb black (50 lb), 2x silver 10 lb 3-grip (20 lb), 8x Weider 5 kg black (~88 lb / 40 kg), 1x York Barbell 5 lb green (5 lb) — 163 lb iron total\n• vinyl plates: 4x York Barbell 10 lb (40 lb), 4x York Barbell 5 lb (20 lb), 4x York Barbell 2.5 lb (10 lb) — 70 lb vinyl total\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 105.7\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n• total plates: 25 plates (~233 lb / 105.7 kg total)\n\nShipping: Worldwide / North America tracked shipping available.",
           "shipping_weight_kg": 1
         }
       },
@@ -3827,7 +3828,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.173Z",
-      "updated_at": "2026-12-08T22:27:42.132Z"
+      "updated_at": "2026-12-08T22:44:03.183Z"
     }
   ]
 }

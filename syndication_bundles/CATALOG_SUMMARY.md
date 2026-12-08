@@ -1,6 +1,6 @@
 # Active Syndication & Listing Bundles
 
-Generated on: 2026-12-08T22:27:45.799Z  
+Generated on: 2026-12-08T22:44:05.562Z  
 Total Active Listings: **28**  
 Master Showcase: [https://letgolist.pages.dev](https://letgolist.pages.dev)
 
@@ -33,7 +33,7 @@ Master Showcase: [https://letgolist.pages.dev](https://letgolist.pages.dev)
 | [MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller](./fitness-bench.md) | Fitness & Sports | **$95 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-bench.html) |
 | [Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles](./fitness-dumbell-barbell.md) | Fitness & Sports | **$65 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-dumbell-barbell.html) |
 | [Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms](./fitness-stand.md) | Fitness & Sports | **$150 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-stand.html) |
-| [York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl)](./fitness-weights.md) | Fitness & Sports | **$130 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-weights.html) |
+| [233 lb Standard 1" Weight Plates Lot (163 lb Cast Iron + 70 lb York Vinyl, 25 Plates)](./fitness-weights.md) | Fitness & Sports | **$260 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-weights.html) |
 
 ---
 
