@@ -454,3 +454,14 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Added `sync [--dry-run]`, `post-all --channel=... [--draft] [--limit=N]`, `GET /api/advise`, `POST /api/post`, `POST /api/post-all`, and `POST /api/sync`.
   - Recorded `fitness-bench`, `fitness-stand`, and `fitness-dumbell-barbell` as Facebook `draft_saved`.
 - **Verification:** `npm test` passed **21/21** tests.
+
+---
+
+## 2026-12-08T14:47:00-05:00 — ServiceDesk (`sd.AlHaLaN`) Integration & `infraEng` Ticket `REQ-20261208-003`
+
+- **ServiceDesk Client (`src/core/sdClient.js`, `bin/letgo.js sd`):**
+  - Added `SdClient` reading bearer token from `SD_TOKEN` / `SD_TOKEN_FILE` / `~/.config/letgolist/sd.token` (`0600`, outside Git) against `http://sd.AlHaLaN`.
+  - Added `node bin/letgo.js sd <health|list|get|submit>` CLI and `test/sdClient.test.js`.
+- **Submitted Ticket `REQ-20261208-003` (`PROV-LXC-SERV`, `normal_change`):**
+  - Requested `infraEng` consultation on minimal-resource `SERV_VLAN` / `fence` hosting and `wall` Unbound DNS (`http://letgo.AlHaLaN`) for `adminServer.js`.
+- **Verification:** `npm test` passed **23/23** tests.

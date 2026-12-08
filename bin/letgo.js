@@ -21,6 +21,7 @@ import { AssistedPoster } from '../src/automation/assistedPoster.js';
 import { AdminServer } from '../src/server/adminServer.js';
 import { ChannelAdvisor } from '../src/analytics/channelAdvisor.js';
 import { RotationScheduler } from '../src/analytics/rotationScheduler.js';
+import { SdClient } from '../src/core/sdClient.js';
 
 const VERSION = '1.0.0';
 
@@ -57,6 +58,7 @@ COMMANDS:
   feedback submit        Submit client product feedback to letgolist (for downstream consumers)
   feedback list          List all registered consumer feedback records
   feedback triage <id>   Triage or resolve a feedback record
+  sd <health|list|submit> Interact with http://sd.AlHaLaN ServiceDesk (list/submit tickets)
 
 OPTIONS:
   -h, --help             Show this help message and exit
@@ -189,6 +191,61 @@ function handlePiiFeedback(args) {
     console.log(JSON.stringify({ status: 'ok', message: 'Feedback delivered to piiScrub', result: res }, null, 2));
   } catch (err) {
     console.error(`Error delivering feedback to piiScrub: ${err.message}`);
+    process.exit(1);
+  }
+}
+
+async function handleSd(args) {
+  const sd = new SdClient();
+  const sub = args[0] || 'list';
+
+  try {
+    if (sub === 'health') {
+      console.log(JSON.stringify(await sd.health(), null, 2));
+      return;
+    }
+    if (sub === 'list') {
+      console.log(JSON.stringify(await sd.listTickets(), null, 2));
+      return;
+    }
+    if (sub === 'get') {
+      const id = args[1];
+      if (!id) {
+        console.error('Usage: node bin/letgo.js sd get <ticket_id>');
+        process.exit(1);
+      }
+      console.log(JSON.stringify(await sd.getTicket(id), null, 2));
+      return;
+    }
+    if (sub === 'submit') {
+      let catalog_id = 'PROV-LXC-SERV';
+      let record_type = 'normal_change';
+      let affected_cis = ['fence', 'wall'];
+      let justification = '';
+      let time_window = 'immediate';
+
+      for (let i = 1; i < args.length; i++) {
+        const a = args[i];
+        if (a.startsWith('--catalog=')) catalog_id = a.slice('--catalog='.length);
+        else if (a === '--catalog') catalog_id = args[++i] || catalog_id;
+        else if (a.startsWith('--type=')) record_type = a.slice('--type='.length);
+        else if (a === '--type') record_type = args[++i] || record_type;
+        else if (a.startsWith('--cis=')) affected_cis = a.slice('--cis='.length).split(',').map(s => s.trim()).filter(Boolean);
+        else if (a === '--cis') affected_cis = (args[++i] || '').split(',').map(s => s.trim()).filter(Boolean);
+        else if (a.startsWith('--justification=')) justification = a.slice('--justification='.length);
+        else if (a === '--justification') justification = args[++i] || '';
+        else if (a.startsWith('--window=')) time_window = a.slice('--window='.length);
+        else if (a === '--window') time_window = args[++i] || time_window;
+      }
+
+      const created = await sd.createTicket({ catalog_id, record_type, affected_cis, justification, time_window });
+      console.log(JSON.stringify(created, null, 2));
+      return;
+    }
+    console.error(`Unknown sd subcommand "${sub}". Use: health, list, get, submit.`);
+    process.exit(1);
+  } catch (err) {
+    console.error(`ServiceDesk error: ${err.message}`);
     process.exit(1);
   }
 }
@@ -861,6 +918,9 @@ async function main() {
       break;
     case 'pii-feedback':
       handlePiiFeedback(args.slice(1));
+      break;
+    case 'sd':
+      await handleSd(args.slice(1));
       break;
     default:
       console.error(`Unknown command "${cmd}". Run "node bin/letgo.js --help" for usage.`);
