@@ -409,10 +409,10 @@ export class AssistedPoster {
         const catLower = String(item.category || '').toLowerCase();
         const manualPath = catLower.includes('fitness')
           ? ['Buy & Sell', 'Sporting Goods & Exercise', 'Exercise Equipment']
-          : catLower.includes('laptop') || catLower.includes('dock') || catLower.includes('peripheral')
-            ? ['Buy & Sell', 'Computers']
-            : catLower.includes('networking') || catLower.includes('firewall')
-              ? ['Buy & Sell', 'Electronics']
+          : catLower.includes('laptop') || catLower.includes('surface')
+            ? ['Buy & Sell', 'Computers', 'Laptops']
+            : catLower.includes('networking') || catLower.includes('firewall') || catLower.includes('dock') || catLower.includes('peripheral')
+              ? ['Buy & Sell', 'Computers', 'Computer Accessories']
               : catLower.includes('phone')
                 ? ['Buy & Sell', 'Phones']
                 : catLower.includes('tablet')
@@ -420,15 +420,19 @@ export class AssistedPoster {
                   : ['Buy & Sell'];
 
         for (const stepText of manualPath) {
-          const stepEl = page.getByText(stepText, { exact: true }).first();
-          await stepEl.waitFor({ state: 'visible', timeout: 6000 });
-          await stepEl.click();
-          await page.waitForTimeout(600);
+          try {
+            const stepEl = page.getByText(stepText, { exact: true }).first();
+            await stepEl.waitFor({ state: 'visible', timeout: 4000 });
+            await stepEl.click();
+            await page.waitForTimeout(600);
+          } catch {
+            break;
+          }
         }
       }
 
       // Wait for Step 2 (/p-post-ad.html) navigation before locating Description
-      await page.waitForURL(/\/p-post-ad\.html/, { timeout: 15000 });
+      await page.waitForURL(/\/p-post-ad\.html/, { timeout: 120000 });
 
       // Step 2 (/p-post-ad.html): wait for description field before filling details & photos
       const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"], textarea[aria-label*="Description" i]').first();
