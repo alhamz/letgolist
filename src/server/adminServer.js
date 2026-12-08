@@ -97,6 +97,112 @@ export class AdminServer {
       .replace(/"/g, '&quot;');
   }
 
+  _renderAnalyticsPage() {
+    const db = this.store.read();
+    const items = db.items || [];
+    const listedSummary = this.store.getListedSummary();
+    const active = items.filter(i => i.status === 'active');
+    const sold = items.filter(i => i.status === 'sold');
+    const inUse = items.filter(i => i.status === 'in_use');
+    const drafts = items.filter(i => i.status === 'draft');
+    const activeValue = active.reduce((s, i) => s + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
+    const totalEwaste = Math.round(items.reduce((s, i) => s + (i.circular_metrics?.estimated_weight_kg || 0), 0) * 10) / 10;
+
+    const live = active.filter(i => Object.values(i.channels || {}).some(c => c?.status === 'listed'));
+    const fbDrafts = active.filter(i => i.channels?.facebook?.status === 'draft_saved');
+    const rotations = this.scheduler.evaluateAll(items);
+    const due = rotations.filter(r => r.priceActionDue || r.repostDue);
+    const recentJobs = (this.queue.listJobs() || []).slice(0, 8);
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>letgolist | Admin Analytics &amp; Status Reports</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0f172a; color:#f8fafc; padding:1.5rem; }
+    .wrap { max-width:1200px; margin:0 auto; }
+    a { color:#38bdf8; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.75rem; margin-bottom:1rem; }
+    .kpi { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:0.9rem 1rem; }
+    .kpi-label { font-size:0.8rem; color:#94a3b8; }
+    .kpi-val { font-size:1.35rem; font-weight:800; color:#f8fafc; margin-top:0.2rem; }
+    .btn { background:#0284c7; color:#fff; border:none; border-radius:8px; padding:0.5rem 0.9rem; font-weight:600; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th, td { text-align:left; padding:0.55rem 0.6rem; border-bottom:1px solid #334155; }
+    th { color:#94a3b8; font-weight:600; }
+    .badge { display:inline-block; padding:0.15rem 0.45rem; border-radius:5px; font-size:0.78rem; background:#0f172a; border:1px solid #475569; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <a href="/">&larr; Back to Inventory</a>
+        <h1 style="margin:0.35rem 0 0; font-size:1.6rem;">Admin Analytics &amp; Status Reports</h1>
+      </div>
+      <button type="button" id="applyRotateBtn" class="btn">Apply Due Rotation Updates (${due.length})</button>
+    </div>
+
+    ${listedSummary.warningActive ? `<div style="margin-bottom:1rem; padding:0.8rem 1rem; border-radius:10px; background:rgba(245,158,11,0.16); border:1px solid #f59e0b; color:#fde68a;">&#9888;&#65039; <strong>Admin Posting Limit Warning:</strong> $${listedSummary.listedValue} / $${listedSummary.limitCad} CAD currently live across external platforms (threshold: &gt;$${listedSummary.warningThresholdCad} CAD).</div>` : ''}
+    ${listedSummary.limitReached ? `<div style="margin-bottom:1rem; padding:0.8rem 1rem; border-radius:10px; background:rgba(239,68,68,0.16); border:1px solid #ef4444; color:#fecaca;">&#128683; <strong>Hard Cap Reached:</strong> $${listedSummary.limitCad} CAD live posting limit reached.</div>` : ''}
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Live Listed Value</div><div class="kpi-val" style="color:#4ade80;">$${listedSummary.listedValue} / $${listedSummary.limitCad}</div><div class="kpi-label">${listedSummary.listedCount} live lot(s)</div></div>
+      <div class="kpi"><div class="kpi-label">Total Active Inventory</div><div class="kpi-val">$${activeValue} CAD</div><div class="kpi-label">${active.length} active • ${drafts.length} drafts</div></div>
+      <div class="kpi"><div class="kpi-label">Sold / In-Use</div><div class="kpi-val">${sold.length} / ${inUse.length}</div><div class="kpi-label">Circular saved: ${totalEwaste} kg</div></div>
+      <div class="kpi"><div class="kpi-label">FB Drafts / Rotation Due</div><div class="kpi-val">${fbDrafts.length} / ${due.length}</div><div class="kpi-label">${active.length - live.length} unlisted active</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.7rem; font-size:1.05rem;">Live Listings (${live.length})</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Active Price</th><th>Phase / Day</th><th>Live Channels</th></tr></thead>
+        <tbody>
+          ${live.map(i => {
+            const rot = rotations.find(r => r.id === i.id);
+            const links = Object.entries(i.channels || {})
+              .filter(([, c]) => c?.status === 'listed')
+              .map(([k, c]) => `<a href="${this._escapeHtml(c.url || '#')}" target="_blank" rel="noopener">${this._escapeHtml(k)}</a>`)
+              .join(' • ');
+            return `<tr><td><a href="/device/${encodeURIComponent(i.id)}">${this._escapeHtml(i.id)}</a></td><td>$${i.pricing?.active_price || 0} CAD</td><td>${this._escapeHtml(rot?.phase || 'W1_HIGH')} (Day ${rot?.daysListed ?? 0})</td><td>${links}</td></tr>`;
+          }).join('') || '<tr><td colspan="4">No live listings yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.7rem; font-size:1.05rem;">Facebook Drafts Saved (${fbDrafts.length})</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Title</th><th>Price</th></tr></thead>
+        <tbody>
+          ${fbDrafts.map(i => `<tr><td><a href="/device/${encodeURIComponent(i.id)}">${this._escapeHtml(i.id)}</a></td><td>${this._escapeHtml(i.title)}</td><td>$${i.pricing?.active_price || 0} CAD</td></tr>`).join('') || '<tr><td colspan="3">None</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.7rem; font-size:1.05rem;">Recent Worker Publish Jobs (${recentJobs.length})</h2>
+      <table>
+        <thead><tr><th>Job ID</th><th>Channel / Mode</th><th>Status</th><th>Items</th></tr></thead>
+        <tbody>
+          ${recentJobs.map(j => `<tr><td>${this._escapeHtml(j.id)}</td><td>${this._escapeHtml(j.channel)} / ${this._escapeHtml(j.mode)}</td><td><span class="badge">${this._escapeHtml(j.status)}</span></td><td>${this._escapeHtml((j.item_ids || []).join(', '))}</td></tr>`).join('') || '<tr><td colspan="4">No jobs yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    document.getElementById('applyRotateBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/rotate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      if (res.ok) window.location.reload();
+    });
+  </script>
+</body>
+</html>`;
+  }
+
   _renderDevicePage(item, user) {
     const advice = this.advisor.recommend(item);
     const listedSummary = this.store.getListedSummary();
@@ -440,6 +546,13 @@ export class AdminServer {
           this.generator.writeAdminDashboard(this.store.read().items);
         }
         this._serveFile(res, resolve(this.projectRoot, 'admin'), 'index.html');
+        return;
+      }
+
+      if (req.method === 'GET' && urlPath === '/analytics') {
+        if (!this._requireAdmin(res, user)) return;
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(this._renderAnalyticsPage());
         return;
       }
 

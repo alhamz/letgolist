@@ -1180,19 +1180,17 @@ export class PageGenerator {
           <div class="subtitle">Direct physical asset profiles • Local meetup in Milton, ON (L9T area) & Tracked Shipping</div>
         </div>
         <div class="stats-row">
-          <div class="stat-badge"><span id="activeCountLabel">Available:</span> <span class="stat-val stat-accent" id="activeCountVal">${activeCount} Lots</span></div>
-          <div class="stat-badge"><span id="activeValueLabel">Active Value:</span> <span class="stat-val" id="activeValueVal">$${activeValue} CAD</span></div>
-          <div class="stat-badge"><span id="listedValueLabel">Listed Value:</span> <span class="stat-val stat-accent" id="listedValueVal">$${listedValue} CAD (${listedCount})</span></div>
-          <div class="stat-badge"><span>Circular Saved:</span> <span class="stat-val">${totalEwaste} kg</span></div>
+          <div class="stat-badge" id="myCountBadge" style="display:none;"><span id="activeCountLabel">My Posted:</span> <span class="stat-val stat-accent" id="activeCountVal">0 Lots</span></div>
+          <div class="stat-badge" id="myValueBadge" style="display:none;"><span id="activeValueLabel">My Posted Value:</span> <span class="stat-val" id="activeValueVal">$0 CAD</span></div>
+          <div class="stat-badge" id="myListedBadge" style="display:none;"><span id="listedValueLabel">My Listed Value:</span> <span class="stat-val stat-accent" id="listedValueVal">$0 CAD (0)</span></div>
           <div class="stat-badge" id="authBadge"><span>Session:</span> <span class="stat-val" id="authUserLabel">Checking...</span></div>
+          <a href="/analytics" id="analyticsBtn" class="rebuild-btn" style="display:none; text-decoration:none;">Analytics &amp; Reports</a>
           <button type="button" id="uploadModalBtn" class="rebuild-btn" style="display:none;">+ Upload Item</button>
           <button type="button" id="usersModalBtn" class="rebuild-btn" style="display:none;">Users &amp; Invites</button>
           <button type="button" id="rebuildBtn" class="rebuild-btn">Rebuild Site</button>
           <button type="button" id="logoutBtn" class="rebuild-btn" style="display:none;">Sign Out</button>
         </div>
       </div>
-      <div id="postingWarningBar" style="display:${listedValue > 500 ? 'block' : 'none'}; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; font-size:0.86rem; color:#fde68a;">&#9888;&#65039; <strong>Admin Posting Limit Warning:</strong> $${listedValue} / $600 CAD currently live across external platforms (threshold: &gt;$500 CAD).</div>
-      <div id="publishStatusBar" style="display:none; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(15,23,42,0.85); border:1px solid #334155; font-size:0.85rem; color:#cbd5e1;"></div>
     </header>
 
     <div id="uploadModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:1rem;">
@@ -1430,11 +1428,11 @@ export class PageGenerator {
 
       // Auth session & RBAC UI wiring
       const authUserLabel = document.getElementById('authUserLabel');
+      const analyticsBtn = document.getElementById('analyticsBtn');
       const uploadModalBtn = document.getElementById('uploadModalBtn');
       const uploadModal = document.getElementById('uploadModal');
       const usersModalBtn = document.getElementById('usersModalBtn');
       const logoutBtn = document.getElementById('logoutBtn');
-      const publishStatusBar = document.getElementById('publishStatusBar');
       const usersModal = document.getElementById('usersModal');
 
       async function initAuthUi() {
@@ -1455,11 +1453,10 @@ export class PageGenerator {
           if (uploadModalBtn) uploadModalBtn.style.display = 'inline-block';
           if (data.authRequired && logoutBtn) logoutBtn.style.display = 'inline-block';
           if (u.role === 'admin') {
+            if (analyticsBtn) analyticsBtn.style.display = 'inline-block';
             if (usersModalBtn && data.authRequired) usersModalBtn.style.display = 'inline-block';
           } else {
             if (rebuildBtn) rebuildBtn.style.display = 'none';
-            const warnBar = document.getElementById('postingWarningBar');
-            if (warnBar) warnBar.style.display = 'none';
             document.querySelectorAll('.sold-btn').forEach(b => { b.style.display = 'none'; });
             // Scope dashboard & totals strictly to the contributor's posted inventory
             document.querySelectorAll('.item-card').forEach(c => {
@@ -1477,11 +1474,11 @@ export class PageGenerator {
                 const myVal = mine.reduce((s, i) => s + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
                 const myListed = mine.filter(i => Object.values(i.channels || {}).some(c => c && c.status === 'listed'));
                 const myListedVal = myListed.reduce((s, i) => s + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
-                document.getElementById('activeCountLabel').textContent = 'My Posted:';
+                document.getElementById('myCountBadge').style.display = 'flex';
+                document.getElementById('myValueBadge').style.display = 'flex';
+                document.getElementById('myListedBadge').style.display = 'flex';
                 document.getElementById('activeCountVal').textContent = mine.length + ' Lots';
-                document.getElementById('activeValueLabel').textContent = 'My Posted Value:';
                 document.getElementById('activeValueVal').textContent = '$' + myVal + ' CAD';
-                document.getElementById('listedValueLabel').textContent = 'My Listed Value:';
                 document.getElementById('listedValueVal').textContent = '$' + myListedVal + ' CAD (' + myListed.length + ')';
               }
             } catch {}
