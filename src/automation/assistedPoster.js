@@ -95,6 +95,24 @@ export class AssistedPoster {
     }
   }
 
+  _getLiveUrlRegex(channel) {
+    if (channel === 'facebook') return /facebook\.com\/marketplace\/item\/\d+/;
+    if (channel === 'kijiji') return /kijiji\.ca\/v-/;
+    if (channel === 'ebay') return /ebay\.(ca|com)\/itm\/\d+/;
+    return /$^/;
+  }
+
+  async _waitForReviewCompletion(page, channel, timeoutMs = 600000) {
+    const liveRegex = this._getLiveUrlRegex(channel);
+    if (liveRegex.test(page.url())) {
+      return { status: 'listed', url: page.url() };
+    }
+    return Promise.race([
+      page.waitForURL(liveRegex, { timeout: timeoutMs }).then(() => ({ status: 'listed', url: page.url() })),
+      page.waitForEvent('close', { timeout: timeoutMs }).then(() => ({ status: 'ready_for_review', url: null })),
+    ]).catch(() => ({ status: 'ready_for_review', url: null }));
+  }
+
   _attachNavigationWatcher(page, item, channel, mode, store) {
     page.on('framenavigated', frame => {
       if (frame !== page.mainFrame()) return;
@@ -223,7 +241,23 @@ export class AssistedPoster {
         if (mode === 'review' && idx > 0) {
           page = await context.newPage();
         }
-        const res = await this._processItemOnPage(page, item, channel, mode, store);
+        let res = await this._processItemOnPage(page, item, channel, mode, store);
+        if (mode === 'review' && res.status === 'ready_for_review') {
+          console.log(`[AssistedPoster] Waiting for operator to Publish ${item.id} on ${channel} (or close tab)...`);
+          const outcome = await this._waitForReviewCompletion(page, channel);
+          res = {
+            ...res,
+            status: outcome.status,
+            url: outcome.url || res.url || null,
+          };
+          if (outcome.status === 'listed' && outcome.url) {
+            try {
+              store.updateChannelState(item.id, channel, { status: 'listed', url: outcome.url });
+            } catch {
+              // Non-fatal if running via remote worker
+            }
+          }
+        }
         results.push({ id: item.id, status: res.status, url: res.url || null, message: res.message });
         if (res.status === 'draft_saved') {
           savedCount++;
@@ -375,13 +409,15 @@ export class AssistedPoster {
         const catLower = String(item.category || '').toLowerCase();
         const manualPath = catLower.includes('fitness')
           ? ['Buy & Sell', 'Sporting Goods & Exercise', 'Exercise Equipment']
-          : catLower.includes('laptop')
+          : catLower.includes('laptop') || catLower.includes('dock') || catLower.includes('peripheral')
             ? ['Buy & Sell', 'Computers']
-            : catLower.includes('phone')
-              ? ['Buy & Sell', 'Phones']
-              : catLower.includes('tablet')
-                ? ['Buy & Sell', 'iPads & Tablets']
-                : ['Buy & Sell'];
+            : catLower.includes('networking') || catLower.includes('firewall')
+              ? ['Buy & Sell', 'Electronics']
+              : catLower.includes('phone')
+                ? ['Buy & Sell', 'Phones']
+                : catLower.includes('tablet')
+                  ? ['Buy & Sell', 'iPads & Tablets']
+                  : ['Buy & Sell'];
 
         for (const stepText of manualPath) {
           const stepEl = page.getByText(stepText, { exact: true }).first();
