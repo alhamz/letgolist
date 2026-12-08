@@ -5,8 +5,9 @@
  * Asset Liquidation, Sidelining Ledger, and Sovereign Feedback CLI
  */
 
-import { cpSync, existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { CatalogScanner } from '../src/scanner/scanner.js';
 import { IntakeManager } from '../src/scanner/intake.js';
@@ -22,6 +23,7 @@ import { AdminServer } from '../src/server/adminServer.js';
 import { ChannelAdvisor } from '../src/analytics/channelAdvisor.js';
 import { RotationScheduler } from '../src/analytics/rotationScheduler.js';
 import { SdClient } from '../src/core/sdClient.js';
+import { AuthManager } from '../src/auth/authManager.js';
 
 const VERSION = '1.0.0';
 
@@ -58,6 +60,8 @@ COMMANDS:
   feedback submit        Submit client product feedback to letgolist (for downstream consumers)
   feedback list          List all registered consumer feedback records
   feedback triage <id>   Triage or resolve a feedback record
+  auth <subcommand>      Manage users/invites (init|invite|users|worker-token)
+  worker                 Poll http://letgo.AlHaLaN publish-jobs queue and run Playwright on iMaCore
   sd <health|list|submit> Interact with http://sd.AlHaLaN ServiceDesk (list/submit tickets)
 
 OPTIONS:
@@ -841,6 +845,135 @@ async function handleAdmin(args) {
   }
 }
 
+function handleAuth(args) {
+  const sub = args[0] || 'users';
+  const auth = new AuthManager({ projectRoot: resolve('.') });
+  const getArg = (prefix) => {
+    const match = args.find(a => a.startsWith(prefix));
+    return match ? match.slice(prefix.length) : null;
+  };
+
+  if (sub === 'init') {
+    const username = getArg('--user=') || 'admin';
+    const password = getArg('--password=');
+    const displayName = getArg('--name=') || username;
+    if (!password) {
+      console.error('Usage: node bin/letgo.js auth init --user=admin --password=<min-8-chars>');
+      process.exit(1);
+    }
+    const user = auth.bootstrapAdmin({ username, password, displayName });
+    console.log(JSON.stringify({ status: 'ok', user }, null, 2));
+    return;
+  }
+
+  if (sub === 'invite') {
+    const role = getArg('--role=') || 'contributor';
+    const label = getArg('--label=') || '';
+    const invite = auth.createInvite({ role, label, createdBy: 'cli' });
+    console.log(JSON.stringify({ status: 'ok', invite, url: `http://letgo.AlHaLaN/login?invite=${invite.token}` }, null, 2));
+    return;
+  }
+
+  if (sub === 'worker-token') {
+    const username = getArg('--user=') || 'admin';
+    const issued = auth.issueWorkerToken(username);
+    const saveFlag = args.includes('--save');
+    if (saveFlag) {
+      const cfgDir = join(homedir(), '.config', 'letgolist');
+      mkdirSync(cfgDir, { recursive: true });
+      const tokFile = join(cfgDir, 'worker.token');
+      writeFileSync(tokFile, `${issued.token}\n`, { mode: 0o600 });
+      console.log(`Saved worker token for ${issued.username} to ${tokFile} (0600).`);
+    } else {
+      console.log(JSON.stringify({ status: 'ok', ...issued }, null, 2));
+    }
+    return;
+  }
+
+  if (sub === 'users') {
+    console.log(JSON.stringify({ users: auth.listUsers(), invites: auth.listInvites() }, null, 2));
+    return;
+  }
+
+  console.error(`Unknown auth subcommand "${sub}". Expected: init | invite | users | worker-token`);
+  process.exit(1);
+}
+
+async function handleWorker(args) {
+  const urlArg = args.find(a => a.startsWith('--url='));
+  const baseUrl = (urlArg ? urlArg.slice('--url='.length) : (process.env.LETGO_URL || 'http://letgo.AlHaLaN')).replace(/\/+$/, '');
+  const once = args.includes('--once');
+  const intervalArg = args.find(a => a.startsWith('--interval='));
+  const intervalMs = intervalArg ? Number(intervalArg.slice('--interval='.length)) : 3000;
+
+  const tokenFile = join(homedir(), '.config', 'letgolist', 'worker.token');
+  const token = (process.env.LETGO_WORKER_TOKEN || (existsSync(tokenFile) ? readFileSync(tokenFile, 'utf8') : '')).trim();
+  if (!token) {
+    console.error(`Worker token not found. Set LETGO_WORKER_TOKEN or create ${tokenFile}.`);
+    process.exit(1);
+  }
+
+  const poster = new AssistedPoster({ projectRoot: resolve('.') });
+  console.log(`[worker] Polling ${baseUrl}/api/publish-jobs/claim (once=${once})...`);
+
+  const runCycle = async () => {
+    const claimRes = await fetch(`${baseUrl}/api/publish-jobs/claim`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!claimRes.ok) {
+      throw new Error(`Claim failed (${claimRes.status}): ${await claimRes.text()}`);
+    }
+    const { job, items } = await claimRes.json();
+    if (!job) return false;
+
+    console.log(`[worker] Claimed job ${job.id} (${job.channel}/${job.mode}) for ${items.length} item(s): ${job.item_ids.join(', ')}`);
+    let results = [];
+    let status = 'completed';
+    let errorMsg = null;
+    try {
+      const batchRes = await poster.postBatch(items, job.channel, { mode: job.mode });
+      results = (batchRes.results || []).map(r => ({
+        itemId: r.itemId,
+        channel: job.channel,
+        status: r.status || (job.mode === 'draft' ? 'draft_saved' : 'review'),
+        url: r.url || null,
+        error: r.error || null,
+      }));
+    } catch (err) {
+      status = 'failed';
+      errorMsg = err.message;
+    }
+
+    const compRes = await fetch(`${baseUrl}/api/publish-jobs/complete`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobId: job.id, status, results, error: errorMsg }),
+    });
+    if (!compRes.ok) {
+      throw new Error(`Complete failed (${compRes.status}): ${await compRes.text()}`);
+    }
+    console.log(`[worker] Completed job ${job.id} -> ${status}`);
+    return true;
+  };
+
+  if (once) {
+    const didWork = await runCycle();
+    if (!didWork) console.log('[worker] No queued jobs.');
+    return;
+  }
+
+  while (true) {
+    try {
+      await runCycle();
+    } catch (err) {
+      console.error(`[worker] Error: ${err.message}`);
+    }
+    await new Promise(r => setTimeout(r, intervalMs));
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -921,6 +1054,12 @@ async function main() {
       break;
     case 'sd':
       await handleSd(args.slice(1));
+      break;
+    case 'auth':
+      handleAuth(args.slice(1));
+      break;
+    case 'worker':
+      await handleWorker(args.slice(1));
       break;
     default:
       console.error(`Unknown command "${cmd}". Run "node bin/letgo.js --help" for usage.`);

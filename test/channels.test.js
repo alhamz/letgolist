@@ -95,7 +95,7 @@ test('AssistedPoster - builds normalized payload with scattered showcase URL', (
 
 test('AdminServer - serves dashboard and handles /api/items and /api/sold on 127.0.0.1', async () => {
   const tempRoot = mkdtempSync(join(tmpdir(), 'lgl-srv-'));
-  const server = new AdminServer({ projectRoot: tempRoot, port: 0 });
+  const server = new AdminServer({ projectRoot: tempRoot, port: 0, authRequired: false });
   try {
     server.store.upsertItem({
       id: 'dock-srv-1',

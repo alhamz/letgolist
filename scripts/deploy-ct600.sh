@@ -23,8 +23,11 @@ $SSH_CMD "$TARGET" "sudo /usr/bin/systemctl enable letgolist && sudo /usr/bin/sy
 
 echo "[4/4] Verifying http://letgo.AlHaLaN/..."
 sleep 2
-curl -sSf http://letgo.AlHaLaN/ >/dev/null
-echo "GET http://letgo.AlHaLaN/ -> 200 OK"
-curl -sSf http://letgo.AlHaLaN/api/rotate | head -c 160
+curl -sSf http://letgo.AlHaLaN/health
 echo ""
+curl -sSf http://letgo.AlHaLaN/login >/dev/null
+echo "GET http://letgo.AlHaLaN/login -> 200 OK"
+HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://letgo.AlHaLaN/api/items)
+echo "GET http://letgo.AlHaLaN/api/items (unauth) -> HTTP $HTTP_CODE"
+test "$HTTP_CODE" = "401"
 echo "Deploy complete: http://letgo.AlHaLaN"

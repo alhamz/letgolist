@@ -1176,10 +1176,34 @@ export class PageGenerator {
           <div class="stat-badge"><span>Available:</span> <span class="stat-val stat-accent">${activeCount} Lots</span></div>
           <div class="stat-badge"><span>Active Value:</span> <span class="stat-val">$${activeValue} CAD</span></div>
           <div class="stat-badge"><span>Circular Saved:</span> <span class="stat-val">${totalEwaste} kg</span></div>
+          <div class="stat-badge" id="authBadge"><span>Session:</span> <span class="stat-val" id="authUserLabel">Checking...</span></div>
+          <button type="button" id="queuePublishBtn" class="rebuild-btn" style="display:none;">Auto-Draft 3 (FB)</button>
+          <button type="button" id="usersModalBtn" class="rebuild-btn" style="display:none;">Users &amp; Invites</button>
           <button type="button" id="rebuildBtn" class="rebuild-btn">Rebuild Site</button>
+          <button type="button" id="logoutBtn" class="rebuild-btn" style="display:none;">Sign Out</button>
         </div>
       </div>
+      <div id="publishStatusBar" style="display:none; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(15,23,42,0.85); border:1px solid #334155; font-size:0.85rem; color:#cbd5e1;"></div>
     </header>
+
+    <div id="usersModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:1rem;">
+      <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; max-width:520px; width:100%; padding:1.25rem; color:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="margin:0; font-size:1.05rem;">Users &amp; Invites</h3>
+          <button type="button" id="closeUsersModal" style="background:transparent; border:1px solid #475569; color:#cbd5e1; border-radius:6px; padding:0.25rem 0.6rem; cursor:pointer;">Close</button>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+          <select id="inviteRole" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.4rem;">
+            <option value="contributor">Contributor</option>
+            <option value="admin">Admin</option>
+          </select>
+          <input id="inviteLabel" type="text" placeholder="Label (e.g. Household)" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.4rem 0.6rem;" />
+          <button type="button" id="createInviteBtn" class="rebuild-btn">Create Invite</button>
+        </div>
+        <div id="inviteResult" style="font-size:0.8rem; color:#4ade80; word-break:break-all; margin-bottom:0.75rem;"></div>
+        <div id="usersList" style="font-size:0.82rem; color:#cbd5e1; max-height:220px; overflow:auto;"></div>
+      </div>
+    </div>
 
     <!-- Controls Panel -->
     <div class="controls-panel">
@@ -1356,6 +1380,133 @@ export class PageGenerator {
           }
         });
       }
+
+      // Auth session & RBAC UI wiring
+      const authUserLabel = document.getElementById('authUserLabel');
+      const queuePublishBtn = document.getElementById('queuePublishBtn');
+      const usersModalBtn = document.getElementById('usersModalBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const publishStatusBar = document.getElementById('publishStatusBar');
+      const usersModal = document.getElementById('usersModal');
+
+      async function initAuthUi() {
+        if (!isLocalServer) {
+          if (authUserLabel) authUserLabel.textContent = 'Offline File';
+          return;
+        }
+        try {
+          const res = await fetch('/api/auth/status');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.authRequired && !data.authenticated) {
+            window.location.href = '/login';
+            return;
+          }
+          const u = data.user || { username: 'local', role: 'admin' };
+          if (authUserLabel) authUserLabel.textContent = u.username + ' (' + u.role + ')';
+          if (data.authRequired && logoutBtn) logoutBtn.style.display = 'inline-block';
+          if (u.role === 'admin') {
+            if (queuePublishBtn) queuePublishBtn.style.display = 'inline-block';
+            if (usersModalBtn && data.authRequired) usersModalBtn.style.display = 'inline-block';
+          } else {
+            if (rebuildBtn) rebuildBtn.style.display = 'none';
+            document.querySelectorAll('.sold-btn').forEach(b => { b.style.display = 'none'; });
+          }
+        } catch {}
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          window.location.href = '/login';
+        });
+      }
+
+      async function refreshPublishStatus() {
+        if (!isLocalServer || !publishStatusBar) return;
+        const res = await fetch('/api/publish-jobs');
+        if (!res.ok) return;
+        const data = await res.json();
+        const latest = (data.jobs || [])[0];
+        if (!latest) return;
+        publishStatusBar.style.display = 'block';
+        const itemsText = (latest.item_ids || []).join(', ');
+        let detail = 'Latest Publish Job ' + latest.id + ' [' + latest.channel + '/' + latest.mode + ']: ' + latest.status.toUpperCase() + ' (' + itemsText + ')';
+        if (latest.status === 'queued') {
+          detail += ' — waiting for iMaCore worker (node bin/letgo.js worker)';
+        } else if (latest.results && latest.results.length > 0) {
+          detail += ' — ' + latest.results.map(r => r.itemId + ': ' + r.status + (r.url ? ' (' + r.url + ')' : '')).join(' | ');
+        }
+        publishStatusBar.textContent = detail;
+        if (latest.status === 'queued' || latest.status === 'running') {
+          setTimeout(refreshPublishStatus, 3000);
+        }
+      }
+
+      if (queuePublishBtn) {
+        queuePublishBtn.addEventListener('click', async function() {
+          if (!confirm('Queue 3 active unlisted items for automated Facebook Marketplace drafting via iMaCore worker?')) return;
+          this.disabled = true;
+          this.textContent = 'Queueing...';
+          try {
+            const res = await fetch('/api/publish-jobs', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ channel: 'facebook', mode: 'draft', limit: 3 })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              alert(data.error || 'Failed to queue publish job');
+            } else if (data.status === 'empty') {
+              alert(data.message || 'No pending items');
+            } else {
+              await refreshPublishStatus();
+            }
+          } finally {
+            this.disabled = false;
+            this.textContent = 'Auto-Draft 3 (FB)';
+          }
+        });
+      }
+
+      if (usersModalBtn && usersModal) {
+        usersModalBtn.addEventListener('click', async () => {
+          usersModal.style.display = 'flex';
+          const res = await fetch('/api/auth/users');
+          if (res.ok) {
+            const data = await res.json();
+            const listEl = document.getElementById('usersList');
+            listEl.innerHTML = '<strong>Users:</strong><br>' +
+              (data.users || []).map(u => '• ' + u.username + ' (' + u.role + ')').join('<br>') +
+              '<br><br><strong>Recent Invites:</strong><br>' +
+              ((data.invites || []).length
+                ? data.invites.map(i => '• ' + i.role + (i.label ? ' [' + i.label + ']' : '') + ' — ' + (i.used_by ? 'used by ' + i.used_by : (i.active ? 'active' : 'expired'))).join('<br>')
+                : 'None');
+          }
+        });
+        document.getElementById('closeUsersModal').addEventListener('click', () => {
+          usersModal.style.display = 'none';
+        });
+        document.getElementById('createInviteBtn').addEventListener('click', async () => {
+          const role = document.getElementById('inviteRole').value;
+          const label = document.getElementById('inviteLabel').value.trim();
+          const res = await fetch('/api/auth/invites', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role, label })
+          });
+          const data = await res.json();
+          if (res.ok && data.invite) {
+            const url = window.location.origin + '/login?invite=' + encodeURIComponent(data.invite.token);
+            document.getElementById('inviteResult').textContent = 'Invite Link (7d): ' + url;
+          } else {
+            alert(data.error || 'Failed to create invite');
+          }
+        });
+      }
+
+      initAuthUi();
+      refreshPublishStatus();
 
       // Initial filter execution to show only active available lots by default
       applyFilters();

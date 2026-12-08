@@ -7,6 +7,9 @@ node_modules/
 .env
 .env.local
 .env.*.local
+data/users.json
+data/auth_secret
+data/publish_jobs.json
 
 # Build & Cache Outputs
 dist/

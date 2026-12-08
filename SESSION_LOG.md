@@ -482,3 +482,15 @@ All events, architecture decisions, and verification outputs are recorded chrono
 
 - **Submitted Consultation Ticket `REQ-20261208-005` (`DIAG-READONLY`):** Proposed a central Identity / SSO module across `.AlHaLaN` home services (`letgolist`, `reachMe`, `earlyDays`, `mediaCore`, `syncServe`) to `infraEng` for Admin + invited contributor access on `http://letgo.AlHaLaN`.
 - **Documentation Sync:** Updated `PRD.md` (Section 8: Multi-User Upload Portal & Central Homelab Identity) and `PROJECT_STATE.md` (Milestone 5.4 completed, Milestone 6 scoped for web upload UI + central SSO).
+
+---
+
+## 2026-12-08T16:57:00-05:00 — Built OIDC-Ready Auth/RBAC & Publish Job Queue on `CT 600`
+
+- **Inspected `REQ-20261208-005` (`sd.AlHaLaN`):** Confirmed `DIAG-READONLY` ran deterministic ping/port checks (`servCore` + `syncServe`) and auto-completed with `comments: []` (no central `.AlHaLaN` IdP/SSO provisioned yet).
+- **Auth & RBAC (`src/auth/authManager.js`, `src/auth/loginPage.js`, `src/server/adminServer.js`):**
+  - Implemented zero-dependency `scrypt` password hashing, HMAC-SHA256 `HttpOnly; SameSite=Lax` session cookies, Bearer worker tokens (`lgl_wrk_*`), first-run Admin bootstrap (`/api/auth/bootstrap`), and single-use invite links (`/api/auth/invites`, `/api/auth/accept-invite`) with `admin` vs `contributor` RBAC.
+  - Added `LETGO_TRUSTED_PROXY_AUTH=1` hook (`X-Auth-User` / `X-Auth-Role`) for seamless future cutover to a central `.AlHaLaN` OIDC/SSO proxy.
+- **Publish Job Queue & `iMaCore` Worker (`src/automation/publishQueue.js`, `src/generator/pageGenerator.js`, `bin/letgo.js`):**
+  - Added `POST /api/publish-jobs`, `POST /api/publish-jobs/claim`, `POST /api/publish-jobs/complete`, **Auto-Draft 3 (FB)** button + **Users & Invites** modal in `admin/index.html`, and `node bin/letgo.js worker` / `auth` CLI commands.
+- **Verification:** `npm test` passed **25/25** tests; `npm run deploy:ct600` exited `0` (`GET /health` -> `200`, `GET /login` -> `200`, `GET /api/items` unauthenticated -> `401`).
