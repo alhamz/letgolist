@@ -136,8 +136,8 @@ export class AssistedPoster {
     if (payload.channel === 'facebook') {
       await this._tryFillFacebook(page, payload, item);
       if (mode === 'draft') {
-        const saved = await this._trySaveFacebookDraft(page);
-        if (saved) {
+        const draftRes = await this._trySaveFacebookDraft(page);
+        if (draftRes.saved) {
           store.updateChannelState(item.id, 'facebook', {
             status: 'draft_saved',
             url: 'https://www.facebook.com/marketplace/you/selling',
@@ -145,10 +145,16 @@ export class AssistedPoster {
           this._notify('letgolist Draft Ready', `${item.title} saved as Facebook draft. Ready for your review.`);
           return {
             status: 'draft_saved',
+            url: 'https://www.facebook.com/marketplace/you/selling',
             message: `Saved Facebook Marketplace draft for ${item.id}. Review & publish at https://www.facebook.com/marketplace/you/selling`,
             payload,
           };
         }
+        return {
+          status: draftRes.reason || 'error',
+          message: draftRes.message || `Could not save Facebook draft for ${item.id}.`,
+          payload,
+        };
       }
     } else if (payload.channel === 'kijiji') {
       await this._tryFillKijiji(page, payload);
@@ -207,10 +213,19 @@ export class AssistedPoster {
 
     try {
       const page = context.pages()[0] || await context.newPage();
+      let limitHit = false;
       for (const item of items) {
+        if (limitHit) {
+          results.push({ id: item.id, status: 'skipped_limit', message: 'Skipped due to channel rate/listing limit.' });
+          continue;
+        }
         const res = await this._processItemOnPage(page, item, channel, mode, store);
-        results.push({ id: item.id, status: res.status, message: res.message });
-        if (res.status === 'draft_saved') savedCount++;
+        results.push({ id: item.id, status: res.status, url: res.url || null, message: res.message });
+        if (res.status === 'draft_saved') {
+          savedCount++;
+        } else if (res.status === 'limit_reached') {
+          limitHit = true;
+        }
       }
     } finally {
       await context.close();
@@ -254,17 +269,34 @@ export class AssistedPoster {
           await draftBtn.click({ force: true });
           await Promise.race([
             page.waitForURL(/facebook\.com\/marketplace\/you\/selling/, { timeout: 6000 }),
-            page.waitForTimeout(3000),
+            page.waitForTimeout(3500),
           ]);
-          return true;
+          const currentUrl = page.url();
+          if (/facebook\.com\/marketplace\/you\/selling/i.test(currentUrl)) {
+            return { saved: true };
+          }
+          const bodyText = await page.locator('body').innerText().catch(() => '');
+          if (/reached.*limit|listing limit|limit reached|can't create more|try again later/i.test(bodyText)) {
+            return {
+              saved: false,
+              reason: 'limit_reached',
+              message: 'Facebook Marketplace listing/draft limit reached.',
+            };
+          }
+          return {
+            saved: false,
+            reason: 'draft_not_confirmed',
+            message: `Save draft clicked, but page remained at ${currentUrl}`,
+          };
         }
         await page.waitForTimeout(500);
       }
       console.warn('[AssistedPoster] Save draft button remained aria-disabled="true".');
+      return { saved: false, reason: 'draft_disabled', message: 'Save draft button remained disabled.' };
     } catch (err) {
       console.warn(`[AssistedPoster] Auto Save draft failed: ${err.message}`);
+      return { saved: false, reason: 'error', message: err.message };
     }
-    return false;
   }
 
   async _tryFillFacebook(page, payload, item = {}) {

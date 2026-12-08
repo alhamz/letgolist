@@ -935,11 +935,11 @@ async function handleWorker(args) {
     try {
       const batchRes = await poster.postBatch(items, job.channel, { mode: job.mode });
       results = (batchRes.results || []).map(r => ({
-        itemId: r.itemId,
+        itemId: r.itemId || r.id,
         channel: job.channel,
         status: r.status || (job.mode === 'draft' ? 'draft_saved' : 'review'),
         url: r.url || null,
-        error: r.error || null,
+        error: r.error || (r.status === 'limit_reached' || r.status === 'error' ? r.message : null),
       }));
     } catch (err) {
       status = 'failed';

@@ -475,15 +475,17 @@ export class AdminServer {
           return;
         }
         const results = Array.isArray(body.results) ? body.results : [];
+        let updatedAny = false;
         for (const r of results) {
-          if (r.itemId && r.channel && r.status && r.status !== 'error') {
+          if (r.itemId && r.channel && (r.status === 'draft_saved' || r.status === 'live')) {
             this.store.updateChannelState(r.itemId, r.channel, {
               status: r.status,
               ...(r.url ? { url: r.url } : {}),
             });
+            updatedAny = true;
           }
         }
-        if (results.length > 0) {
+        if (updatedAny) {
           this.generator.writeAdminDashboard(this.store.read().items);
         }
         const job = this.queue.completeJob(body.jobId, {
