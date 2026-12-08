@@ -1,7 +1,7 @@
 =======================================================
 ITEM: Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles
 SKU / ID: LGL-OTH-DUMBELLB-798
-PRICE: $50 CAD
+PRICE: $65 CAD
 CONDITION: GOOD
 STATUS: ACTIVE
 PUBLIC SHOWCASE LINK: https://letgolist.pages.dev/l/axk5dHuSQI7e.html
@@ -18,7 +18,7 @@ PHOTOS TO ATTACH (6):
 📘 FACEBOOK MARKETPLACE LISTING COPY
 -------------------------------------------------------
 TITLE: Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles
-PRICE: 50
+PRICE: 65
 CATEGORY: Fitness & Sports
 CONDITION: Used - Good
 LOCATION: Milton, ON (L9T area)
@@ -47,7 +47,7 @@ TAGS: Fitness & Sports, York / Standard 1", 1" Threaded Barbell + 2x Dumbbell Ha
 🍁 KIJIJI CLASSIFIEDS LISTING COPY
 -------------------------------------------------------
 TITLE: Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles - Milton (L9T area)
-PRICE: 50
+PRICE: 65
 LOCATION: Milton, ON (L9T area)
 
 DESCRIPTION:
@@ -72,7 +72,7 @@ KEYWORDS: Fitness & Sports, York / Standard 1", local pickup, shipping available
 🏷️ EBAY LISTING SUMMARY
 -------------------------------------------------------
 TITLE: York / Standard 1" 1" Threaded Barbell + 2x Dumbbell Handles Standard 1" 
-BUY IT NOW / STARTING PRICE: $50 CAD
+BUY IT NOW / STARTING PRICE: $65 CAD
 ESTIMATED SHIPPING WEIGHT: 1 kg
 
 DESCRIPTION:

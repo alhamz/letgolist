@@ -1,7 +1,7 @@
 =======================================================
 ITEM: Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms
 SKU / ID: LGL-OTH-STAND-633
-PRICE: $120 CAD
+PRICE: $150 CAD
 CONDITION: GOOD
 STATUS: ACTIVE
 PUBLIC SHOWCASE LINK: https://letgolist.pages.dev/l/zq0YgutzpwEu.html
@@ -20,7 +20,7 @@ PHOTOS TO ATTACH (8):
 📘 FACEBOOK MARKETPLACE LISTING COPY
 -------------------------------------------------------
 TITLE: Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms
-PRICE: 120
+PRICE: 150
 CATEGORY: Fitness & Sports
 CONDITION: Used - Good
 LOCATION: Milton, ON (L9T area)
@@ -50,7 +50,7 @@ TAGS: Fitness & Sports, Generic / Home Gym, Adjustable Squat & Bench Rack Stand
 🍁 KIJIJI CLASSIFIEDS LISTING COPY
 -------------------------------------------------------
 TITLE: Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms - Milton (L9T area)
-PRICE: 120
+PRICE: 150
 LOCATION: Milton, ON (L9T area)
 
 DESCRIPTION:
@@ -76,7 +76,7 @@ KEYWORDS: Fitness & Sports, Generic / Home Gym, local pickup, shipping available
 🏷️ EBAY LISTING SUMMARY
 -------------------------------------------------------
 TITLE: Generic / Home Gym Adjustable Squat & Bench Rack Stand Adjustable Steel S
-BUY IT NOW / STARTING PRICE: $120 CAD
+BUY IT NOW / STARTING PRICE: $150 CAD
 ESTIMATED SHIPPING WEIGHT: 1 kg
 
 DESCRIPTION:

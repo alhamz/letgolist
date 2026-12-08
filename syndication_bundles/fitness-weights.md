@@ -1,7 +1,7 @@
 =======================================================
 ITEM: York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl)
 SKU / ID: LGL-OTH-WEIGHTS-792
-PRICE: $100 CAD
+PRICE: $130 CAD
 CONDITION: GOOD
 STATUS: ACTIVE
 PUBLIC SHOWCASE LINK: https://letgolist.pages.dev/l/Y_mivomDovzr.html
@@ -20,7 +20,7 @@ PHOTOS TO ATTACH (8):
 📘 FACEBOOK MARKETPLACE LISTING COPY
 -------------------------------------------------------
 TITLE: York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl)
-PRICE: 100
+PRICE: 130
 CATEGORY: Fitness & Sports
 CONDITION: Used - Good
 LOCATION: Milton, ON (L9T area)
@@ -50,7 +50,7 @@ TAGS: Fitness & Sports, York Barbell / Weider, Standard 1" Hole Weight Plates Lo
 🍁 KIJIJI CLASSIFIEDS LISTING COPY
 -------------------------------------------------------
 TITLE: York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl) - Milton (L9T area)
-PRICE: 100
+PRICE: 130
 LOCATION: Milton, ON (L9T area)
 
 DESCRIPTION:
@@ -76,7 +76,7 @@ KEYWORDS: Fitness & Sports, York Barbell / Weider, local pickup, shipping availa
 🏷️ EBAY LISTING SUMMARY
 -------------------------------------------------------
 TITLE: York Barbell / Weider Standard 1" Hole Weight Plates Lot York Barbell & W
-BUY IT NOW / STARTING PRICE: $100 CAD
+BUY IT NOW / STARTING PRICE: $130 CAD
 ESTIMATED SHIPPING WEIGHT: 1 kg
 
 DESCRIPTION:

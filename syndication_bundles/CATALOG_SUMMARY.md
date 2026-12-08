@@ -1,6 +1,6 @@
 # Active Syndication & Listing Bundles
 
-Generated on: 2026-12-08T19:15:03.048Z  
+Generated on: 2026-12-08T22:27:45.799Z  
 Total Active Listings: **28**  
 Master Showcase: [https://letgolist.pages.dev](https://letgolist.pages.dev)
 
@@ -31,9 +31,9 @@ Master Showcase: [https://letgolist.pages.dev](https://letgolist.pages.dev)
 | [Microsoft Designer Bluetooth Wireless Desktop Keyboard & Mouse Set](./peripherals-keyboard-and-mice-microsoft-designer.md) | Peripherals & Accessories | **$45 CAD** | very_good | [Web Link](https://letgolist.pages.dev/peripherals-keyboard-and-mice-microsoft-designer.html) |
 | [XTERRA TR955 Folding Motorized Running & Walking Treadmill with Console](./treadmill.md) | Fitness & Sports | **$340 CAD** | very_good | [Web Link](https://letgolist.pages.dev/treadmill.html) |
 | [MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller](./fitness-bench.md) | Fitness & Sports | **$95 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-bench.html) |
-| [Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles](./fitness-dumbell-barbell.md) | Fitness & Sports | **$50 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-dumbell-barbell.html) |
-| [Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms](./fitness-stand.md) | Fitness & Sports | **$120 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-stand.html) |
-| [York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl)](./fitness-weights.md) | Fitness & Sports | **$100 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-weights.html) |
+| [Standard 1" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles](./fitness-dumbell-barbell.md) | Fitness & Sports | **$65 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-dumbell-barbell.html) |
+| [Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms](./fitness-stand.md) | Fitness & Sports | **$150 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-stand.html) |
+| [York Barbell & Weider Standard 1" Weight Plates Assortment (Cast Iron & Vinyl)](./fitness-weights.md) | Fitness & Sports | **$130 CAD** | good | [Web Link](https://letgolist.pages.dev/fitness-weights.html) |
 
 ---
 
