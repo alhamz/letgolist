@@ -306,30 +306,62 @@ export class AssistedPoster {
 
   async _tryFillKijiji(page, payload) {
     try {
-      const titleInput = page.locator('#AdTitleForm, input[name="postAdForm.title"], input[placeholder*="What are you selling" i]').first();
-      if (await titleInput.count()) {
-        await titleInput.fill(payload.title);
+      // Step 1 (/p-select-category.html): fill Ad Title (64 char Kijiji limit) and click Next
+      const titleInput = page.locator('#AdTitleForm, input[name="postAdForm.title"], textarea[name="postAdForm.title"], input[placeholder*="What are you selling" i]').first();
+      await titleInput.waitFor({ state: 'visible', timeout: 8000 });
+      await titleInput.fill(payload.title.slice(0, 64));
+      await page.waitForTimeout(800);
+
+      const nextBtn = page.getByRole('button', { name: /^next$/i }).first();
+      if (await nextBtn.count()) {
+        await nextBtn.click();
       }
-      const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"]').first();
-      if (await descInput.count()) {
-        await descInput.fill(payload.description);
+
+      // Step 1b: Kijiji reveals "Suggested category" card (may be button, <a>, or div[role="button"] with SVG chevron)
+      const suggestedHeading = page.getByText('Suggested category', { exact: false }).first();
+      await suggestedHeading.waitFor({ state: 'visible', timeout: 8000 });
+      const suggestedCard = page
+        .locator('xpath=//*[normalize-space(.)="Suggested category"]/following::*[self::button or self::a or @role="button"][1]')
+        .first();
+      if (await suggestedCard.count()) {
+        await suggestedCard.click();
       }
-      const priceInput = page.locator('#PriceAmount, input[name="postAdForm.priceAmount"]').first();
-      if (await priceInput.count()) {
-        await priceInput.fill(payload.price);
-      }
-      const locationInput = page.locator('#LocationInput, input[name="postAdForm.location"], input[placeholder*="postal code" i]').first();
-      if (await locationInput.count()) {
-        await locationInput.fill('Milton, ON');
-      }
+
+      // Step 2 (/p-post-ad.html): wait for description field before filling details & photos
+      const descInput = page.locator('#pstad-descrptn, textarea[name="postAdForm.description"], textarea').first();
+      await descInput.waitFor({ state: 'visible', timeout: 10000 });
+      await descInput.fill(payload.description);
+
       if (payload.photoPaths.length > 0) {
-        const fileInput = page.locator('input[type="file"]').first();
-        if (await fileInput.count()) {
-          await fileInput.setInputFiles(payload.photoPaths.slice(0, 10));
+        try {
+          const fileInput = page.locator('input[type="file"]').first();
+          if (await fileInput.count()) {
+            await fileInput.setInputFiles(payload.photoPaths.slice(0, 10));
+          }
+        } catch {
+          // Photo input layout shift — continue filling price
         }
       }
-    } catch {
-      // Category selection or login wall — leave browser open for local review.
+
+      try {
+        const priceInput = page.locator('#PriceAmount, input[name="postAdForm.priceAmount"], input[aria-label*="Price" i]').first();
+        if (await priceInput.count()) {
+          await priceInput.fill(payload.price);
+        }
+      } catch {
+        // Ignore if price field differs by category
+      }
+
+      try {
+        const locationInput = page.locator('#LocationInput, input[name="postAdForm.location"], input[placeholder*="postal code" i], input[aria-label*="Location" i]').first();
+        if (await locationInput.count()) {
+          await locationInput.fill('Milton, ON');
+        }
+      } catch {
+        // Location may already default from profile
+      }
+    } catch (err) {
+      console.warn(`[AssistedPoster] Kijiji pre-fill paused: ${err.message}`);
     }
   }
 
