@@ -1,10 +1,10 @@
 {
   "vault_version": "1.0.0",
-  "last_updated": "2026-12-08T22:31:03.954Z",
+  "last_updated": "2026-12-08T22:53:43.048Z",
   "records": {
     "vlt_test-curation-laptop": {
       "item_id": "test-curation-laptop",
-      "updated_at": "2026-12-08T22:31:03.939Z",
+      "updated_at": "2026-12-08T22:53:43.046Z",
       "raw_identifiers": {
         "service_tag": "74E6E2FE"
       },

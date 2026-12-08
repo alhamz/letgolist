@@ -89,6 +89,152 @@ export class AdminServer {
     res.end(html);
   }
 
+  _escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  _renderDevicePage(item, user) {
+    const advice = this.advisor.recommend(item);
+    const gallery = (item.media?.gallery || []).filter(
+      p => !p.toLowerCase().endsWith('.mov') && !p.toLowerCase().endsWith('.mp4')
+    );
+    const channels = item.channels || {};
+    const slug = item.public_token || item.id;
+    const isAdmin = user?.role === 'admin';
+    const specsEntries = Object.entries(item.specs || {}).filter(([k]) => k !== 'related_items');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${this._escapeHtml(item.title)} | letgolist Device Control</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0f172a; color:#f8fafc; padding:1.5rem; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    a { color:#38bdf8; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:0.75rem; }
+    .grid img { width:100%; height:150px; object-fit:cover; border-radius:8px; border:1px solid #334155; }
+    .btn { background:#0284c7; color:#fff; border:none; border-radius:8px; padding:0.55rem 0.9rem; font-weight:600; cursor:pointer; font-size:0.9rem; }
+    .btn:hover { background:#0369a1; }
+    .btn.secondary { background:#334155; }
+    .btn.secondary:hover { background:#475569; }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .pill { display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; font-size:0.8rem; background:#0f172a; border:1px solid #334155; margin-right:0.4rem; }
+    .specs { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:0.5rem; font-size:0.9rem; }
+    .spec-row { background:#0f172a; padding:0.5rem 0.7rem; border-radius:6px; border:1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a href="/">&larr; Back to Dashboard</a>
+        <h1 style="margin:0.4rem 0 0.2rem; font-size:1.5rem;">${this._escapeHtml(item.title)}</h1>
+        <div style="color:#94a3b8; font-size:0.9rem;">ID: <code>${this._escapeHtml(item.id)}</code> • Status: <strong>${this._escapeHtml(item.status)}</strong> • Public card: <a href="/l/${encodeURIComponent(slug)}.html" target="_blank">/l/${this._escapeHtml(slug)}.html</a></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.4rem; font-weight:800; color:#4ade80;">$${item.pricing?.active_price || 0} CAD</div>
+        <div style="font-size:0.8rem; color:#94a3b8;">Low $${item.pricing?.fast_liquidation || 0} • Mid $${item.pricing?.fair_market || 0} • High $${item.pricing?.optimistic_anchor || 0}</div>
+      </div>
+    </div>
+
+    ${isAdmin ? `
+    <div class="card">
+      <h2 style="margin:0 0 0.5rem; font-size:1.05rem;">Per-Device Pre-fill &amp; Posting Controls (iMaCore Worker)</h2>
+      <p style="margin:0 0 0.85rem; color:#94a3b8; font-size:0.88rem;">Queues this single item to the connected <code>iMaCore</code> Playwright worker (<code>letgo worker</code>), opens Chromium pre-filled on your Mac, and auto-captures the live URL on Publish.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+        <button type="button" class="btn prefill-btn" data-channel="kijiji" data-mode="review">Pre-fill on Kijiji</button>
+        <button type="button" class="btn secondary prefill-btn" data-channel="facebook" data-mode="draft">Save FB Draft</button>
+        <button type="button" class="btn secondary prefill-btn" data-channel="facebook" data-mode="review">Review on Facebook</button>
+        <button type="button" class="btn secondary prefill-btn" data-channel="ebay" data-mode="review">Pre-fill on eBay</button>
+      </div>
+      <div id="jobStatus" style="margin-top:0.85rem; font-size:0.88rem; color:#cbd5e1;"></div>
+    </div>` : ''}
+
+    <div class="card">
+      <h2 style="margin:0 0 0.6rem; font-size:1.05rem;">Channel Status &amp; Local Advisor (${this._escapeHtml(advice.locality)})</h2>
+      <div style="margin-bottom:0.75rem;">
+        ${['kijiji', 'facebook', 'ebay'].map(ch => {
+          const st = channels[ch]?.status || 'not_listed';
+          const url = channels[ch]?.url;
+          return `<span class="pill"><strong>${ch.toUpperCase()}:</strong> ${this._escapeHtml(st)}${url ? ` — <a href="${this._escapeHtml(url)}" target="_blank" rel="noopener">View</a>` : ''}</span>`;
+        }).join('')}
+      </div>
+      <div style="font-size:0.88rem; color:#cbd5e1;">
+        ${advice.recommendations.map(r => `<div>• <strong>[${r.score}/100] ${this._escapeHtml(r.label)} (${this._escapeHtml(r.fit)}):</strong> ${this._escapeHtml(r.reason)}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.6rem; font-size:1.05rem;">Photos (${gallery.length})</h2>
+      <div class="grid">
+        ${gallery.map(p => `<img src="/${p.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/')}" alt="${this._escapeHtml(item.title)}">`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.6rem; font-size:1.05rem;">Specifications</h2>
+      <div class="specs">
+        ${specsEntries.map(([k, v]) => `<div class="spec-row"><strong>${this._escapeHtml(k)}:</strong> ${this._escapeHtml(typeof v === 'object' ? JSON.stringify(v) : String(v))}</div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      const itemId = ${JSON.stringify(item.id)};
+      const statusEl = document.getElementById('jobStatus');
+      async function pollJob(jobId) {
+        const res = await fetch('/api/publish-jobs');
+        if (!res.ok) return;
+        const data = await res.json();
+        const job = (data.jobs || []).find(j => j.id === jobId);
+        if (!job) return;
+        let msg = 'Job ' + job.id + ' [' + job.channel + '/' + job.mode + ']: ' + job.status.toUpperCase();
+        if (job.status === 'queued') msg += ' — waiting for iMaCore worker...';
+        if (job.results && job.results.length) {
+          msg += ' — ' + job.results.map(r => r.status + (r.url ? ' (' + r.url + ')' : '')).join(' | ');
+        }
+        statusEl.textContent = msg;
+        if (job.status === 'queued' || job.status === 'running') {
+          setTimeout(() => pollJob(jobId), 2500);
+        }
+      }
+      document.querySelectorAll('.prefill-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const channel = btn.dataset.channel;
+          const mode = btn.dataset.mode;
+          btn.disabled = true;
+          statusEl.textContent = 'Queueing ' + channel + ' (' + mode + ') for ' + itemId + '...';
+          try {
+            const res = await fetch('/api/publish-jobs', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ itemIds: [itemId], channel, mode })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              statusEl.textContent = 'Error: ' + (data.error || 'Failed to queue');
+            } else if (data.job) {
+              await pollJob(data.job.id);
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>`;
+  }
+
   _serveFile(res, baseDir, relPath) {
     const safeRel = normalize(decodeURIComponent(relPath)).replace(/^([/\\])+/, '');
     const fullPath = resolve(baseDir, safeRel);
@@ -288,6 +434,19 @@ export class AdminServer {
           this.generator.writeAdminDashboard(this.store.read().items);
         }
         this._serveFile(res, resolve(this.projectRoot, 'admin'), 'index.html');
+        return;
+      }
+
+      if (req.method === 'GET' && urlPath.startsWith('/device/')) {
+        const id = decodeURIComponent(urlPath.slice('/device/'.length));
+        const item = this.store.read().items.find(i => i.id === id);
+        if (!item) {
+          res.writeHead(404);
+          res.end('Device not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(this._renderDevicePage(item, user));
         return;
       }
 

@@ -1025,6 +1025,12 @@ export class PageGenerator {
     const activeValue = items
       .filter(i => i.status === 'active')
       .reduce((sum, i) => sum + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
+    const listedItems = items.filter(
+      i => i.status === 'active' && Object.values(i.channels || {}).some(c => c?.status === 'listed')
+    );
+    const listedCount = listedItems.length;
+    const listedValue = listedItems
+      .reduce((sum, i) => sum + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
     const totalEwaste = Math.round(items.reduce((sum, i) => sum + (i.circular_metrics?.estimated_weight_kg || 0), 0) * 10) / 10;
 
     const categorySections = categories.map(cat => {
@@ -1051,7 +1057,7 @@ export class PageGenerator {
               const searchHaystack = `${item.title} ${item.brand || ''} ${item.model || ''} ${item.category || ''} ${slug} ${JSON.stringify(item.specs || {})}`.toLowerCase();
 
               return `
-                <div class="item-card" data-id="${this._escape(item.id)}" data-status="${item.status}" data-cat="${this._escape(item.category || 'Other')}" data-search="${this._escape(searchHaystack)}">
+                <div class="item-card" data-id="${this._escape(item.id)}" data-owner="${this._escape(item.uploaded_by || 'admin')}" data-status="${item.status}" data-cat="${this._escape(item.category || 'Other')}" data-search="${this._escape(searchHaystack)}">
                   <a href="../dist/l/${slug}.html" class="card-link-area" target="_blank" rel="noopener">
                     <div class="card-img-wrap">
                       ${imgSrc ? `<img src="${imgSrc}" alt="${this._escape(item.title)}" loading="lazy">` : `<div class="no-img">No Image</div>`}
@@ -1065,6 +1071,7 @@ export class PageGenerator {
                     </div>
                   </a>
                   <div class="card-actions">
+                    <a href="/device/${encodeURIComponent(item.id)}" class="action-btn" style="text-decoration:none; text-align:center;">Device &amp; Pre-fill</a>
                     <button type="button" class="action-btn copy-btn" data-url="https://letgolist.pages.dev/l/${slug}.html">Copy Link</button>
                     ${item.status === 'active' ? `<button type="button" class="action-btn sold-btn" data-id="${this._escape(item.id)}">Mark Sold</button>` : ''}
                   </div>
@@ -1173,17 +1180,12 @@ export class PageGenerator {
           <div class="subtitle">Direct physical asset profiles • Local meetup in Milton, ON (L9T area) & Tracked Shipping</div>
         </div>
         <div class="stats-row">
-          <div class="stat-badge"><span>Available:</span> <span class="stat-val stat-accent">${activeCount} Lots</span></div>
-          <div class="stat-badge"><span>Active Value:</span> <span class="stat-val">$${activeValue} CAD</span></div>
+          <div class="stat-badge"><span id="activeCountLabel">Available:</span> <span class="stat-val stat-accent" id="activeCountVal">${activeCount} Lots</span></div>
+          <div class="stat-badge"><span id="activeValueLabel">Active Value:</span> <span class="stat-val" id="activeValueVal">$${activeValue} CAD</span></div>
+          <div class="stat-badge"><span id="listedValueLabel">Listed Value:</span> <span class="stat-val stat-accent" id="listedValueVal">$${listedValue} CAD (${listedCount})</span></div>
           <div class="stat-badge"><span>Circular Saved:</span> <span class="stat-val">${totalEwaste} kg</span></div>
           <div class="stat-badge" id="authBadge"><span>Session:</span> <span class="stat-val" id="authUserLabel">Checking...</span></div>
           <button type="button" id="uploadModalBtn" class="rebuild-btn" style="display:none;">+ Upload Item</button>
-          <select id="publishChannel" style="display:none; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:0.42rem 0.6rem; font-size:0.85rem; font-weight:600;">
-            <option value="kijiji">Kijiji (Pre-fill 3)</option>
-            <option value="facebook">Facebook (Draft 3)</option>
-            <option value="ebay">eBay (Pre-fill 3)</option>
-          </select>
-          <button type="button" id="queuePublishBtn" class="rebuild-btn" style="display:none;">Run Publish 3</button>
           <button type="button" id="usersModalBtn" class="rebuild-btn" style="display:none;">Users &amp; Invites</button>
           <button type="button" id="rebuildBtn" class="rebuild-btn">Rebuild Site</button>
           <button type="button" id="logoutBtn" class="rebuild-btn" style="display:none;">Sign Out</button>
@@ -1429,8 +1431,6 @@ export class PageGenerator {
       const authUserLabel = document.getElementById('authUserLabel');
       const uploadModalBtn = document.getElementById('uploadModalBtn');
       const uploadModal = document.getElementById('uploadModal');
-      const publishChannel = document.getElementById('publishChannel');
-      const queuePublishBtn = document.getElementById('queuePublishBtn');
       const usersModalBtn = document.getElementById('usersModalBtn');
       const logoutBtn = document.getElementById('logoutBtn');
       const publishStatusBar = document.getElementById('publishStatusBar');
@@ -1454,12 +1454,34 @@ export class PageGenerator {
           if (uploadModalBtn) uploadModalBtn.style.display = 'inline-block';
           if (data.authRequired && logoutBtn) logoutBtn.style.display = 'inline-block';
           if (u.role === 'admin') {
-            if (publishChannel) publishChannel.style.display = 'inline-block';
-            if (queuePublishBtn) queuePublishBtn.style.display = 'inline-block';
             if (usersModalBtn && data.authRequired) usersModalBtn.style.display = 'inline-block';
           } else {
             if (rebuildBtn) rebuildBtn.style.display = 'none';
             document.querySelectorAll('.sold-btn').forEach(b => { b.style.display = 'none'; });
+            // Scope dashboard & totals strictly to the contributor's posted inventory
+            document.querySelectorAll('.item-card').forEach(c => {
+              if (c.dataset.owner !== u.username) c.style.display = 'none';
+            });
+            document.querySelectorAll('.cat-section').forEach(sec => {
+              const visible = Array.from(sec.querySelectorAll('.item-card')).some(c => c.style.display !== 'none');
+              if (!visible) sec.style.display = 'none';
+            });
+            try {
+              const itemsRes = await fetch('/api/items');
+              if (itemsRes.ok) {
+                const inv = await itemsRes.json();
+                const mine = (inv.items || []).filter(i => i.uploaded_by === u.username && i.status === 'active');
+                const myVal = mine.reduce((s, i) => s + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
+                const myListed = mine.filter(i => Object.values(i.channels || {}).some(c => c && c.status === 'listed'));
+                const myListedVal = myListed.reduce((s, i) => s + (i.pricing?.active_price || i.pricing?.fair_market || 0), 0);
+                document.getElementById('activeCountLabel').textContent = 'My Posted:';
+                document.getElementById('activeCountVal').textContent = mine.length + ' Lots';
+                document.getElementById('activeValueLabel').textContent = 'My Posted Value:';
+                document.getElementById('activeValueVal').textContent = '$' + myVal + ' CAD';
+                document.getElementById('listedValueLabel').textContent = 'My Listed Value:';
+                document.getElementById('listedValueVal').textContent = '$' + myListedVal + ' CAD (' + myListed.length + ')';
+              }
+            } catch {}
           }
         } catch {}
       }
@@ -1542,34 +1564,6 @@ export class PageGenerator {
         if (latest.status === 'queued' || latest.status === 'running') {
           setTimeout(refreshPublishStatus, 3000);
         }
-      }
-
-      if (queuePublishBtn) {
-        queuePublishBtn.addEventListener('click', async function() {
-          const ch = publishChannel ? publishChannel.value : 'kijiji';
-          const mode = ch === 'facebook' ? 'draft' : 'review';
-          if (!confirm('Queue 3 active unlisted items for ' + ch.toUpperCase() + ' (' + mode + ') via iMaCore worker?')) return;
-          this.disabled = true;
-          this.textContent = 'Queueing...';
-          try {
-            const res = await fetch('/api/publish-jobs', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ channel: ch, mode, limit: 3 })
-            });
-            const data = await res.json();
-            if (!res.ok) {
-              alert(data.error || 'Failed to queue publish job');
-            } else if (data.status === 'empty') {
-              alert(data.message || 'No pending items');
-            } else {
-              await refreshPublishStatus();
-            }
-          } finally {
-            this.disabled = false;
-            this.textContent = 'Run Publish 3';
-          }
-        });
       }
 
       if (usersModalBtn && usersModal) {
