@@ -1,0 +1,16 @@
+[Unit]
+Description=letgolist Private Operator Dashboard & API
+After=network.target
+
+[Service]
+Type=simple
+User=letgolist
+Group=letgolist
+WorkingDirectory=/opt/letgolist
+ExecStart=/usr/bin/node /opt/letgolist/bin/letgo.js admin --no-open
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

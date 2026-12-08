@@ -465,3 +465,13 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Submitted Ticket `REQ-20261208-003` (`PROV-LXC-SERV`, `normal_change`):**
   - Requested `infraEng` consultation on minimal-resource `SERV_VLAN` / `fence` hosting and `wall` Unbound DNS (`http://letgo.AlHaLaN`) for `adminServer.js`.
 - **Verification:** `npm test` passed **23/23** tests.
+
+---
+
+## 2026-12-08T16:37:00-05:00 — Deployed Private Operator Dashboard to `CT 600` (`http://letgo.AlHaLaN`)
+
+- **Provisioned Infrastructure (`REQ-20261208-004`):** `infraEng` provisioned Debian 13 LXC `CT 600` (`letgolist`, `10.23.45.140/24` on `SERV_VLAN`, 256 MiB RAM, 4 GiB `nvme-lvm`, `onboot=1`) on `servCore` and Unbound DNS `letgo.AlHaLaN -> 10.23.45.140` on `wall`.
+- **Application Plane Deployment (`deploy/`, `scripts/deploy-ct600.sh`):**
+  - Installed `nodejs` (`v20.19.2`) and `nginx` (`1.26.3`) via `/usr/local/sbin/letgolist-appctl`.
+  - Deployed `deploy/letgolist.nginx.conf` (`:80 -> 127.0.0.1:4173`) and `deploy/letgolist.service` (`User=letgolist`, `letgo.js admin --no-open`, ~52.5 MB RAM).
+  - Verified live HTTP `200` on `http://letgo.AlHaLaN/` (`GET /` and `GET /api/items`) and `GET /api/rotate`.
