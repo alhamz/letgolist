@@ -1177,7 +1177,13 @@ export class PageGenerator {
           <div class="stat-badge"><span>Active Value:</span> <span class="stat-val">$${activeValue} CAD</span></div>
           <div class="stat-badge"><span>Circular Saved:</span> <span class="stat-val">${totalEwaste} kg</span></div>
           <div class="stat-badge" id="authBadge"><span>Session:</span> <span class="stat-val" id="authUserLabel">Checking...</span></div>
-          <button type="button" id="queuePublishBtn" class="rebuild-btn" style="display:none;">Auto-Draft 3 (FB)</button>
+          <button type="button" id="uploadModalBtn" class="rebuild-btn" style="display:none;">+ Upload Item</button>
+          <select id="publishChannel" style="display:none; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:0.42rem 0.6rem; font-size:0.85rem; font-weight:600;">
+            <option value="kijiji">Kijiji (Pre-fill 3)</option>
+            <option value="facebook">Facebook (Draft 3)</option>
+            <option value="ebay">eBay (Pre-fill 3)</option>
+          </select>
+          <button type="button" id="queuePublishBtn" class="rebuild-btn" style="display:none;">Run Publish 3</button>
           <button type="button" id="usersModalBtn" class="rebuild-btn" style="display:none;">Users &amp; Invites</button>
           <button type="button" id="rebuildBtn" class="rebuild-btn">Rebuild Site</button>
           <button type="button" id="logoutBtn" class="rebuild-btn" style="display:none;">Sign Out</button>
@@ -1185,6 +1191,44 @@ export class PageGenerator {
       </div>
       <div id="publishStatusBar" style="display:none; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(15,23,42,0.85); border:1px solid #334155; font-size:0.85rem; color:#cbd5e1;"></div>
     </header>
+
+    <div id="uploadModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:1rem;">
+      <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; max-width:520px; width:100%; padding:1.25rem; color:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="margin:0; font-size:1.05rem;">Upload New Inventory Item</h3>
+          <button type="button" id="closeUploadModal" style="background:transparent; border:1px solid #475569; color:#cbd5e1; border-radius:6px; padding:0.25rem 0.6rem; cursor:pointer;">Close</button>
+        </div>
+        <form id="uploadForm" style="display:flex; flex-direction:column; gap:0.65rem;">
+          <input id="upTitle" type="text" required placeholder="Item Title (e.g. Apple Magic Keyboard)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.5rem 0.7rem;" />
+          <div style="display:flex; gap:0.5rem;">
+            <select id="upCategory" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.5rem;">
+              <option value="Peripherals">Peripherals</option>
+              <option value="Dock">Dock</option>
+              <option value="Fitness">Fitness</option>
+              <option value="iPad">iPad</option>
+              <option value="iPhones">iPhones</option>
+              <option value="Latitutde">Laptops</option>
+              <option value="Networking">Networking</option>
+              <option value="SurfacePros">SurfacePros</option>
+              <option value="CarSeats">CarSeats</option>
+              <option value="Treadmill">Treadmill</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="upCondition" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.5rem;">
+              <option value="like_new">Like New</option>
+              <option value="good" selected>Good</option>
+              <option value="new">New</option>
+              <option value="fair">Fair</option>
+            </select>
+          </div>
+          <input id="upPrice" type="number" min="1" step="1" placeholder="Asking Price CAD (leave blank for draft)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.5rem 0.7rem;" />
+          <textarea id="upNotes" rows="2" placeholder="Specs / notes (optional)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:0.5rem 0.7rem;"></textarea>
+          <input id="upFiles" type="file" accept="image/*" multiple required style="color:#cbd5e1; font-size:0.85rem;" />
+          <button type="submit" id="upSubmitBtn" class="rebuild-btn">Upload &amp; Save Item</button>
+          <div id="upMsg" style="font-size:0.82rem; color:#94a3b8;"></div>
+        </form>
+      </div>
+    </div>
 
     <div id="usersModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:1rem;">
       <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; max-width:520px; width:100%; padding:1.25rem; color:#f8fafc;">
@@ -1383,6 +1427,9 @@ export class PageGenerator {
 
       // Auth session & RBAC UI wiring
       const authUserLabel = document.getElementById('authUserLabel');
+      const uploadModalBtn = document.getElementById('uploadModalBtn');
+      const uploadModal = document.getElementById('uploadModal');
+      const publishChannel = document.getElementById('publishChannel');
       const queuePublishBtn = document.getElementById('queuePublishBtn');
       const usersModalBtn = document.getElementById('usersModalBtn');
       const logoutBtn = document.getElementById('logoutBtn');
@@ -1404,8 +1451,10 @@ export class PageGenerator {
           }
           const u = data.user || { username: 'local', role: 'admin' };
           if (authUserLabel) authUserLabel.textContent = u.username + ' (' + u.role + ')';
+          if (uploadModalBtn) uploadModalBtn.style.display = 'inline-block';
           if (data.authRequired && logoutBtn) logoutBtn.style.display = 'inline-block';
           if (u.role === 'admin') {
+            if (publishChannel) publishChannel.style.display = 'inline-block';
             if (queuePublishBtn) queuePublishBtn.style.display = 'inline-block';
             if (usersModalBtn && data.authRequired) usersModalBtn.style.display = 'inline-block';
           } else {
@@ -1413,6 +1462,58 @@ export class PageGenerator {
             document.querySelectorAll('.sold-btn').forEach(b => { b.style.display = 'none'; });
           }
         } catch {}
+      }
+
+      if (uploadModalBtn && uploadModal) {
+        uploadModalBtn.addEventListener('click', () => { uploadModal.style.display = 'flex'; });
+        document.getElementById('closeUploadModal').addEventListener('click', () => { uploadModal.style.display = 'none'; });
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const upMsg = document.getElementById('upMsg');
+          const upSubmitBtn = document.getElementById('upSubmitBtn');
+          const filesInput = document.getElementById('upFiles');
+          if (!filesInput.files.length) return;
+          upSubmitBtn.disabled = true;
+          upMsg.textContent = 'Encoding & uploading photos...';
+          try {
+            const files = [];
+            for (const f of filesInput.files) {
+              const dataBase64 = await new Promise((resB64, rejB64) => {
+                const reader = new FileReader();
+                reader.onload = () => resB64(reader.result);
+                reader.onerror = () => rejB64(new Error('Failed to read ' + f.name));
+                reader.readAsDataURL(f);
+              });
+              files.push({ name: f.name, dataBase64 });
+            }
+            const res = await fetch('/api/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: document.getElementById('upTitle').value.trim(),
+                category: document.getElementById('upCategory').value,
+                condition: document.getElementById('upCondition').value,
+                price: document.getElementById('upPrice').value ? Number(document.getElementById('upPrice').value) : null,
+                notes: document.getElementById('upNotes').value.trim(),
+                files,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              upMsg.style.color = '#f87171';
+              upMsg.textContent = data.error || 'Upload failed';
+              upSubmitBtn.disabled = false;
+              return;
+            }
+            upMsg.style.color = '#4ade80';
+            upMsg.textContent = 'Uploaded ' + data.item.id + '! Reloading...';
+            window.location.reload();
+          } catch (err) {
+            upMsg.style.color = '#f87171';
+            upMsg.textContent = err.message || 'Upload error';
+            upSubmitBtn.disabled = false;
+          }
+        });
       }
 
       if (logoutBtn) {
@@ -1445,14 +1546,16 @@ export class PageGenerator {
 
       if (queuePublishBtn) {
         queuePublishBtn.addEventListener('click', async function() {
-          if (!confirm('Queue 3 active unlisted items for automated Facebook Marketplace drafting via iMaCore worker?')) return;
+          const ch = publishChannel ? publishChannel.value : 'kijiji';
+          const mode = ch === 'facebook' ? 'draft' : 'review';
+          if (!confirm('Queue 3 active unlisted items for ' + ch.toUpperCase() + ' (' + mode + ') via iMaCore worker?')) return;
           this.disabled = true;
           this.textContent = 'Queueing...';
           try {
             const res = await fetch('/api/publish-jobs', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ channel: 'facebook', mode: 'draft', limit: 3 })
+              body: JSON.stringify({ channel: ch, mode, limit: 3 })
             });
             const data = await res.json();
             if (!res.ok) {
@@ -1464,7 +1567,7 @@ export class PageGenerator {
             }
           } finally {
             this.disabled = false;
-            this.textContent = 'Auto-Draft 3 (FB)';
+            this.textContent = 'Run Publish 3';
           }
         });
       }

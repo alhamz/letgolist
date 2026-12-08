@@ -6,8 +6,8 @@
  */
 
 import http from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { resolve, extname, normalize } from 'node:path';
+import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve, extname, normalize, basename } from 'node:path';
 import { InventoryStore } from '../model/schema.js';
 import { PageGenerator } from '../generator/pageGenerator.js';
 import { SyndicationExporter } from '../syndication/exporter.js';
@@ -51,18 +51,22 @@ export class AdminServer {
     this.server = null;
   }
 
-  _readJsonBody(req) {
+  _readJsonBody(req, maxBytes = 1024 * 1024) {
     return new Promise((resolveBody, rejectBody) => {
-      let raw = '';
+      const chunks = [];
+      let total = 0;
       req.on('data', chunk => {
-        raw += chunk;
-        if (raw.length > 1024 * 1024) {
+        total += chunk.length;
+        if (total > maxBytes) {
           rejectBody(new Error('Payload too large'));
           req.destroy();
+          return;
         }
+        chunks.push(chunk);
       });
       req.on('end', () => {
         try {
+          const raw = Buffer.concat(chunks).toString('utf8');
           resolveBody(raw ? JSON.parse(raw) : {});
         } catch {
           rejectBody(new Error('Invalid JSON body'));
@@ -335,6 +339,86 @@ export class AdminServer {
 
       if (req.method === 'GET' && urlPath === '/api/publish-jobs') {
         this._sendJson(res, 200, { jobs: this.queue.listJobs() });
+        return;
+      }
+
+      // --- Authenticated Upload API (Admin or Contributor) ---
+      if (req.method === 'POST' && urlPath === '/api/upload') {
+        const body = await this._readJsonBody(req, 25 * 1024 * 1024);
+        const title = String(body.title || '').trim();
+        const rawCategory = String(body.category || 'Other').trim();
+        const condition = ['new', 'like_new', 'good', 'fair'].includes(body.condition) ? body.condition : 'good';
+        const price = Number(body.price) > 0 ? Number(body.price) : null;
+        const notes = String(body.notes || '').trim();
+        const files = Array.isArray(body.files) ? body.files : [];
+
+        if (!title) {
+          this._sendJson(res, 400, { error: 'Item title is required.' });
+          return;
+        }
+        if (files.length === 0) {
+          this._sendJson(res, 400, { error: 'At least one photo is required.' });
+          return;
+        }
+
+        const safeCategory = rawCategory.replace(/[^a-zA-Z0-9_-]/g, '') || 'Other';
+        if (safeCategory.toLowerCase() === 'intake') {
+          this._sendJson(res, 400, { error: 'Cannot upload directly into Intake category.' });
+          return;
+        }
+        const safeSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'item';
+        const folderName = `${safeSlug}-${Date.now().toString(36).slice(-4)}`;
+        const targetDir = resolve(this.projectRoot, 'Sales', safeCategory, folderName);
+        mkdirSync(targetDir, { recursive: true });
+
+        const savedRelPaths = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const origName = basename(String(f.name || `photo-${i + 1}.jpg`)).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const b64 = String(f.dataBase64 || '').replace(/^data:[^;]+;base64,/, '');
+          if (!b64) continue;
+          const buf = Buffer.from(b64, 'base64');
+          const outPath = resolve(targetDir, origName);
+          writeFileSync(outPath, buf);
+          savedRelPaths.push(`Sales/${safeCategory}/${folderName}/${origName}`);
+        }
+
+        if (savedRelPaths.length === 0) {
+          this._sendJson(res, 400, { error: 'No valid image payloads were provided.' });
+          return;
+        }
+
+        const itemId = `${safeCategory.toLowerCase()}-${folderName}`;
+        const savedItem = this.store.upsertItem({
+          id: itemId,
+          title,
+          category: safeCategory,
+          condition,
+          status: price ? 'active' : 'draft',
+          uploaded_by: user.username,
+          pricing: {
+            active_price: price,
+            fair_market: price,
+            currency: 'CAD',
+          },
+          location: {
+            public_region: { city: 'Milton', region: 'ON', postal_area: 'L9T area' },
+          },
+          specs: notes ? { notes } : {},
+          media: {
+            primary_image: savedRelPaths[0],
+            gallery: savedRelPaths,
+          },
+        });
+
+        this.store.ensureAllTokensAndChannels();
+        const refreshed = this.store.read().items.find(i => i.id === savedItem.id) || savedItem;
+        if (refreshed.status === 'active') {
+          this.generator.writeItemPage(refreshed);
+        }
+        this.generator.writeAdminDashboard(this.store.read().items);
+
+        this._sendJson(res, 201, { status: 'ok', item: refreshed });
         return;
       }
 

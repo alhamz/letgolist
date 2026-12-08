@@ -494,3 +494,15 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Publish Job Queue & `iMaCore` Worker (`src/automation/publishQueue.js`, `src/generator/pageGenerator.js`, `bin/letgo.js`):**
   - Added `POST /api/publish-jobs`, `POST /api/publish-jobs/claim`, `POST /api/publish-jobs/complete`, **Auto-Draft 3 (FB)** button + **Users & Invites** modal in `admin/index.html`, and `node bin/letgo.js worker` / `auth` CLI commands.
 - **Verification:** `npm test` passed **25/25** tests; `npm run deploy:ct600` exited `0` (`GET /health` -> `200`, `GET /login` -> `200`, `GET /api/items` unauthenticated -> `401`).
+
+---
+
+## 2026-12-08T17:16:00-05:00 — Direct Web Upload (`POST /api/upload`) & Kijiji Multi-Tab Automation
+
+- **Direct Upload (`src/server/adminServer.js`, `src/generator/pageGenerator.js`, `deploy/letgolist.nginx.conf`):**
+  - Added `POST /api/upload` (accessible to both `admin` and `contributor` roles, 25 MB limit) saving photos to `Sales/<Category>/<Slug>/`, creating the `inventory.json` lot (`uploaded_by`, `public_token`, `active` or `draft`), and rebuilding `dist/l/` + `admin/index.html`.
+  - Added **+ Upload Item** modal to the dashboard UI.
+- **Kijiji Multi-Tab Batch Review (`src/automation/assistedPoster.js`, `src/generator/pageGenerator.js`):**
+  - Added channel selector (`Kijiji (Pre-fill 3)`, `Facebook (Draft 3)`, `eBay (Pre-fill 3)`) + **Run Publish 3** button.
+  - Updated `postBatch` so `mode: 'review'` opens each item in its own tab and keeps Chromium open for interactive review & posting.
+- **Verification:** `npm test` passed **25/25** tests; `npm run deploy:ct600` exited `0` (`GET /health` -> `200`, `GET /login` -> `200`, `GET /api/items` unauth -> `401`).

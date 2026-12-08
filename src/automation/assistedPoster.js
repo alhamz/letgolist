@@ -212,12 +212,16 @@ export class AssistedPoster {
     let savedCount = 0;
 
     try {
-      const page = context.pages()[0] || await context.newPage();
+      let page = context.pages()[0] || await context.newPage();
       let limitHit = false;
-      for (const item of items) {
+      for (let idx = 0; idx < items.length; idx++) {
+        const item = items[idx];
         if (limitHit) {
           results.push({ id: item.id, status: 'skipped_limit', message: 'Skipped due to channel rate/listing limit.' });
           continue;
+        }
+        if (mode === 'review' && idx > 0) {
+          page = await context.newPage();
         }
         const res = await this._processItemOnPage(page, item, channel, mode, store);
         results.push({ id: item.id, status: res.status, url: res.url || null, message: res.message });
@@ -228,7 +232,9 @@ export class AssistedPoster {
         }
       }
     } finally {
-      await context.close();
+      if (mode === 'draft') {
+        await context.close();
+      }
     }
 
     if (savedCount > 0) {

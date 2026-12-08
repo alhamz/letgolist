@@ -188,6 +188,38 @@ test('AdminServer - enforces login redirect, RBAC (admin vs contributor), and pu
     assert.strictEqual(updatedDb.items[0].channels.facebook.status, 'draft_saved');
     assert.strictEqual(updatedDb.items[2].channels.facebook.status, 'draft_saved');
     assert.strictEqual(updatedDb.items[3].channels.facebook.status, 'not_listed');
+
+    // 6. Contributor uploads an item with photo via POST /api/upload
+    const tinyPngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const uploadRes = await fetch(`${base}/api/upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: contribCookie },
+      body: JSON.stringify({
+        title: 'Contributor Test Mouse',
+        category: 'Peripherals',
+        condition: 'like_new',
+        price: 35,
+        notes: 'Wireless Bluetooth',
+        files: [{ name: 'mouse.png', dataBase64: `data:image/png;base64,${tinyPngB64}` }],
+      }),
+    });
+    assert.strictEqual(uploadRes.status, 201);
+    const upData = await uploadRes.json();
+    assert.strictEqual(upData.item.uploaded_by, 'contrib');
+    assert.strictEqual(upData.item.status, 'active');
+    assert.strictEqual(upData.item.media.gallery.length, 1);
+
+    // 7. Admin queues 3 items for Kijiji review
+    const kijijiQRes = await fetch(`${base}/api/publish-jobs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ channel: 'kijiji', mode: 'review', limit: 3 }),
+    });
+    assert.strictEqual(kijijiQRes.status, 201);
+    const kijijiQData = await kijijiQRes.json();
+    assert.strictEqual(kijijiQData.job.channel, 'kijiji');
+    assert.strictEqual(kijijiQData.job.mode, 'review');
+    assert.strictEqual(kijijiQData.job.item_ids.length, 3);
   } finally {
     await server.stop();
     rmSync(tempRoot, { recursive: true, force: true });

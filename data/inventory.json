@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-12-08T21:55:48.081Z",
+  "last_updated": "2026-12-08T22:14:59.904Z",
   "summary": {
     "total_items": 34,
     "active_listings": 28,
@@ -384,7 +384,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.369Z",
-      "updated_at": "2026-12-08T17:28:50.160Z",
+      "updated_at": "2026-12-08T22:00:56.832Z",
       "related_items": [
         "latitutde-1",
         "latitutde-2",
@@ -396,10 +396,10 @@
       "public_token": "VUD6-JhnPxtz",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T22:00:56.832Z"
         },
         "kijiji": {
           "status": "not_listed",
@@ -596,7 +596,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.371Z",
-      "updated_at": "2026-12-08T17:28:50.165Z",
+      "updated_at": "2026-12-08T22:01:07.065Z",
       "related_items": [
         "networking-powerline-adapter",
         "networking-tp-link-poe-injector"
@@ -604,10 +604,10 @@
       "public_token": "VWWqcmyy_AOn",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T22:01:07.065Z"
         },
         "kijiji": {
           "status": "not_listed",
@@ -711,7 +711,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.372Z",
-      "updated_at": "2026-12-08T17:28:50.201Z",
+      "updated_at": "2026-12-08T22:01:17.804Z",
       "related_items": [
         "ipad-accessories-logitechcase",
         "ipad-accessories-pinkcase",
@@ -720,10 +720,10 @@
       "public_token": "jz_uSE0ZYxbk",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T22:01:17.804Z"
         },
         "kijiji": {
           "status": "not_listed",
