@@ -430,3 +430,12 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Network Drift Reconciliation:** Updated `PROJECT_STATE.md` (`fence` -> `wall` `10.23.40.1`, `backupCore` `10.23.43.2` -> `10.23.43.5`).
 - **macOS Launcher:** Added `npm run admin` script in `package.json` and executable `open-admin.command` for macOS.
 - **Feedback Triage:** Resolved `lgl_fb_mwb4p4ua_d8102a` via `node bin/letgo.js feedback triage` (zero-disclosure root portal supersedes public grid; category filtering available in `admin/index.html` and `data/inventory.json`).
+
+---
+
+## 2026-12-08T12:42:00-05:00 — `Sales/Intake` Staging, OneDrive Fitness Diff & Automated Visual/Market Curation
+
+- **Intake Staging Pipeline:** Created `Sales/Intake/.gitkeep`, updated `CatalogScanner` (`src/scanner/scanner.js`) to skip `Sales/Intake/`, added `IntakeManager` (`src/scanner/intake.js`), `node bin/letgo.js intake` CLI, and `test/intake.test.js` (3 new tests).
+- **Automated Curation Enhancements:** Added `Fitness` category/location inference in `CatalogScanner` and `node bin/letgo.js curate --json=<file>` batch non-interactive curation in `bin/letgo.js`.
+- **OneDrive Sync & Fitness Curation:** Diffed `~/Library/CloudStorage/OneDrive-Personal/Sales` vs local `Sales/`, imported 4 new `Fitness` lots (`Bench`, `Stand`, `Dumbell + Barbell`, `Weights`), converted 30 `.heic` photos to `.jpg` via `sips`, removed duplicate draft `carseats-highbackbooster`, and curated all 4 lots from multi-angle photo inspection + Canadian Kijiji/Marketplace comps (`fitness-bench` $75, `fitness-stand` $120, `fitness-dumbell-barbell` $50, `fitness-weights` $100 CAD; total active value $4,580 CAD across 28 active lots).
+- **Verification:** `npm test` passed **16/16** tests; `node bin/letgo.js build` generated 34 scattered pages in `dist/l/` + `admin/index.html`; `node bin/letgo.js export-all` generated 28 active bundles in `syndication_bundles/`; `pii-audit` reported 0 warnings on the 4 new Fitness lots.

@@ -84,9 +84,13 @@ export class CatalogScanner {
       lots.push(lot);
     }
 
-    // Recurse into subdirectories
+    // Recurse into subdirectories (skipping Sales/Intake staging inbox)
     for (const dir of dirs) {
-      this._traverse(join(currentPath, dir), lots);
+      const childPath = join(currentPath, dir);
+      if (currentPath === this.salesDir && dir.toLowerCase() === 'intake') {
+        continue;
+      }
+      this._traverse(childPath, lots);
     }
   }
 
@@ -310,6 +314,15 @@ export class CatalogScanner {
         title = `Microsoft Surface Pro 2-in-1 Tablet/Laptop ${sub}`;
         weightKg = 1.1;
         defaultLocation = { zone: 'Office', shelf_or_bin: 'Laptop Rack B' };
+        break;
+
+      case 'Fitness':
+        category = 'Fitness & Sports';
+        brand = 'Home Gym';
+        model = sub || 'Fitness Equipment';
+        title = `Fitness - ${sub || 'Equipment'}`;
+        weightKg = 15.0;
+        defaultLocation = { zone: 'Fitness Area', shelf_or_bin: 'Fitness Floor Area' };
         break;
 
       case 'Treadmill':

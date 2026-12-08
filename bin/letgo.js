@@ -5,10 +5,11 @@
  * Asset Liquidation, Sidelining Ledger, and Sovereign Feedback CLI
  */
 
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { CatalogScanner } from '../src/scanner/scanner.js';
+import { IntakeManager } from '../src/scanner/intake.js';
 import { InventoryStore } from '../src/model/schema.js';
 import { PiiClient } from '../src/security/piiClient.js';
 import { FeedbackManager } from '../src/core/feedback.js';
@@ -29,9 +30,11 @@ USAGE:
 
 COMMANDS:
   scan                   Scan the Sales/ folder and index candidate item lots into data/inventory.json
+  intake [list|group]    List staged media in Sales/Intake/ or group files into Sales/<Category>/<Name>/
   status                 Display inventory summary, counts, and sidelining statistics
   curate [id]            Run interactive curation wizard for all draft items, or a specific item ID
   curate --list          List all draft items awaiting curation and missing attributes
+  curate --json=<file>   Apply non-interactive batch curation updates from a JSON file ({ id, ... } or [...])
   export <id>            Export copy-paste listing bundle for Facebook, Kijiji, and eBay
   export-all             Export all active item syndication bundles to syndication_bundles/
   build                  Generate scattered capability pages (dist/l/<token>.html) & private admin/index.html
@@ -217,6 +220,72 @@ function handleScan() {
   handleStatus();
 }
 
+function handleIntake(args) {
+  const intake = new IntakeManager();
+  const sub = (!args[0] || args[0].startsWith('--')) ? 'list' : args[0];
+
+  if (sub === 'list') {
+    const staged = intake.listStaged();
+    if (staged.length === 0) {
+      console.log(`\nSales/Intake/ is empty. Drop photos or videos into Sales/Intake/ (or sync via syncServe), then run:`);
+      console.log(`  node bin/letgo.js intake\n`);
+      return;
+    }
+
+    console.log(`\n=== Staged Media in Sales/Intake/ (${staged.length} files) ===\n`);
+    staged.forEach((f, idx) => {
+      const kb = (f.sizeBytes / 1024).toFixed(1);
+      console.log(`  ${idx + 1}. ${f.relativePath} (${kb} KB)`);
+    });
+    console.log(`\nGroup files into a new lot with:`);
+    console.log(`  node bin/letgo.js intake group --category=<Category> --name=<ItemFolder> --all`);
+    console.log(`  node bin/letgo.js intake group --category=<Category> --name=<ItemFolder> --files=img1.jpg,img2.jpg\n`);
+    return;
+  }
+
+  if (sub === 'group') {
+    let category = '';
+    let name = '';
+    let files = null;
+    let copy = false;
+    let noScan = false;
+
+    for (let i = 1; i < args.length; i++) {
+      const a = args[i];
+      if (a.startsWith('--category=')) category = a.slice('--category='.length);
+      else if (a === '--category') category = args[++i] || '';
+      else if (a.startsWith('--name=')) name = a.slice('--name='.length);
+      else if (a === '--name') name = args[++i] || '';
+      else if (a.startsWith('--files=')) files = a.slice('--files='.length).split(',').map(s => s.trim()).filter(Boolean);
+      else if (a === '--files') files = (args[++i] || '').split(',').map(s => s.trim()).filter(Boolean);
+      else if (a === '--all') files = 'all';
+      else if (a === '--copy') copy = true;
+      else if (a === '--no-scan') noScan = true;
+    }
+
+    if (!category || !name || !files) {
+      console.error('Usage: node bin/letgo.js intake group --category=<Cat> --name=<ItemName> (--all | --files=a.jpg,b.jpg) [--copy]');
+      process.exit(1);
+    }
+
+    try {
+      const res = intake.stageLot({ category, name, files, copy, scan: !noScan });
+      console.log(`\nStaged ${res.movedFiles.length} file(s) -> ${res.targetDir}/`);
+      if (res.discoveredLotId) {
+        console.log(`Discovered lot ID: ${res.discoveredLotId}`);
+        console.log(`Next step: node bin/letgo.js curate ${res.discoveredLotId}\n`);
+      }
+    } catch (err) {
+      console.error(`Intake error: ${err.message}`);
+      process.exit(1);
+    }
+    return;
+  }
+
+  console.error(`Unknown intake subcommand "${sub}". Use "intake list" or "intake group".`);
+  process.exit(1);
+}
+
 function handlePiiAudit() {
   console.log(`Running piiScrub privacy audit on inventory records...`);
   const store = new InventoryStore();
@@ -257,6 +326,30 @@ async function handleCurate(args) {
       console.log(`  Location: ${item.location.internal_sidelining.zone} -> ${item.location.internal_sidelining.shelf_or_bin}`);
       console.log('');
     }
+    return;
+  }
+
+  const jsonFlag = args.find(a => a.startsWith('--json='));
+  if (jsonFlag || sub === '--json') {
+    const jsonPath = jsonFlag ? jsonFlag.slice('--json='.length) : args[args.indexOf('--json') + 1];
+    if (!jsonPath || !existsSync(jsonPath)) {
+      console.error(`Error: JSON curation file not found: "${jsonPath || ''}"`);
+      process.exit(1);
+    }
+    const raw = JSON.parse(readFileSync(resolve(jsonPath), 'utf8'));
+    const entries = Array.isArray(raw) ? raw : [raw];
+    let updated = 0;
+    for (const entry of entries) {
+      if (!entry?.id) {
+        console.error('Error: Each curation JSON entry must include an "id" field.');
+        process.exit(1);
+      }
+      const { id, ...updates } = entry;
+      curator.curateItem(id, updates);
+      updated++;
+      console.log(`✔ Curated ${id}`);
+    }
+    console.log(`\nBatch curation complete (${updated} lot(s) updated).`);
     return;
   }
 
@@ -522,6 +615,9 @@ async function main() {
   switch (cmd) {
     case 'scan':
       handleScan();
+      break;
+    case 'intake':
+      handleIntake(args.slice(1));
       break;
     case 'status':
       handleStatus();

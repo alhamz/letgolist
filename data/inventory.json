@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-11-18T00:07:19.700Z",
+  "last_updated": "2026-12-08T17:42:04.016Z",
   "summary": {
-    "total_items": 31,
-    "active_listings": 24,
+    "total_items": 34,
+    "active_listings": 28,
     "in_use_items": 1,
     "sidelined_items": 0,
     "sold_items": 5,
-    "total_estimated_value": 4235,
-    "circular_ewaste_diverted_kg": 130.8
+    "total_estimated_value": 4580,
+    "circular_ewaste_diverted_kg": 134.8
   },
   "items": [
     {
@@ -184,7 +184,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.367Z",
-      "updated_at": "2026-11-17T23:00:16.015Z",
+      "updated_at": "2026-12-08T17:28:50.146Z",
       "public_token": "S_2Dpw3CGHij",
       "channels": {
         "facebook": {
@@ -278,7 +278,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.368Z",
-      "updated_at": "2026-11-17T23:00:16.015Z",
+      "updated_at": "2026-12-08T17:28:50.155Z",
       "public_token": "6wByDV39puLL",
       "channels": {
         "facebook": {
@@ -384,7 +384,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.369Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.160Z",
       "related_items": [
         "latitutde-1",
         "latitutde-2",
@@ -485,7 +485,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.370Z",
-      "updated_at": "2026-11-14T00:53:55.794Z",
+      "updated_at": "2026-12-08T17:28:50.163Z",
       "public_token": "S5-qhKIVv7Xi",
       "channels": {
         "facebook": {
@@ -596,7 +596,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.371Z",
-      "updated_at": "2026-11-16T23:27:48.809Z",
+      "updated_at": "2026-12-08T17:28:50.165Z",
       "related_items": [
         "networking-powerline-adapter",
         "networking-tp-link-poe-injector"
@@ -711,7 +711,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.372Z",
-      "updated_at": "2026-11-16T21:32:04.477Z",
+      "updated_at": "2026-12-08T17:28:50.201Z",
       "related_items": [
         "ipad-accessories-logitechcase",
         "ipad-accessories-pinkcase",
@@ -825,7 +825,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.373Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.203Z",
       "related_items": [
         "ipad-accessories-logitechcase",
         "ipad-accessories-pinkcase",
@@ -940,7 +940,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.374Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.205Z",
       "related_items": [
         "ipad-accessories-logitechcase",
         "ipad-accessories-pinkcase",
@@ -1057,7 +1057,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.375Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.207Z",
       "related_items": [
         "ipad-accessories-logitechcase",
         "ipad-accessories-pinkcase",
@@ -1164,7 +1164,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.375Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.209Z",
       "related_items": [
         "ipad-6th-gen-0",
         "ipad-6th-gen-1",
@@ -1273,7 +1273,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.376Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.211Z",
       "related_items": [
         "ipad-6th-gen-0",
         "ipad-6th-gen-1",
@@ -1383,7 +1383,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.377Z",
-      "updated_at": "2026-11-16T21:32:04.478Z",
+      "updated_at": "2026-12-08T17:28:50.213Z",
       "related_items": [
         "ipad-6th-gen-0",
         "ipad-6th-gen-1",
@@ -1503,7 +1503,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.378Z",
-      "updated_at": "2026-11-16T22:02:14.897Z",
+      "updated_at": "2026-12-08T17:28:50.215Z",
       "related_items": [
         "iphones-iphone8plus",
         "iphones-iphone7s",
@@ -1618,7 +1618,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.379Z",
-      "updated_at": "2026-11-16T22:02:14.897Z",
+      "updated_at": "2026-12-08T17:28:50.217Z",
       "related_items": [
         "iphones-iphone11pro",
         "iphones-iphone8plus",
@@ -1733,7 +1733,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.380Z",
-      "updated_at": "2026-11-16T22:02:14.897Z",
+      "updated_at": "2026-12-08T17:28:50.219Z",
       "related_items": [
         "iphones-iphone11pro",
         "iphones-iphone8plus",
@@ -1852,7 +1852,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.381Z",
-      "updated_at": "2026-11-16T22:02:14.897Z",
+      "updated_at": "2026-12-08T17:28:50.221Z",
       "related_items": [
         "iphones-iphone11pro",
         "iphones-iphone7s",
@@ -1971,7 +1971,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.382Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.176Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-2",
@@ -2091,7 +2091,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.383Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.177Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-1",
@@ -2215,7 +2215,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.384Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.179Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-1",
@@ -2336,7 +2336,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.385Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.181Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-1",
@@ -2458,7 +2458,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.385Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.184Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-6",
@@ -2580,7 +2580,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.386Z",
-      "updated_at": "2026-11-16T22:12:44.115Z",
+      "updated_at": "2026-12-08T17:28:50.186Z",
       "related_items": [
         "dock-dell-wd15",
         "latitutde-5",
@@ -2695,7 +2695,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.387Z",
-      "updated_at": "2026-11-16T23:27:48.809Z",
+      "updated_at": "2026-12-08T17:28:50.187Z",
       "related_items": [
         "firewall-dell-tz300w",
         "networking-tp-link-poe-injector"
@@ -2810,7 +2810,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.388Z",
-      "updated_at": "2026-11-16T23:27:48.809Z",
+      "updated_at": "2026-12-08T17:28:50.189Z",
       "related_items": [
         "firewall-dell-tz300w",
         "networking-powerline-adapter"
@@ -2925,7 +2925,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.389Z",
-      "updated_at": "2026-11-17T00:03:50.920Z",
+      "updated_at": "2026-12-08T17:28:50.191Z",
       "related_items": [
         "peripherals-keyboard-and-mice-microsoft-designer",
         "dock-dell-wd15",
@@ -3038,7 +3038,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.390Z",
-      "updated_at": "2026-11-17T00:03:50.920Z",
+      "updated_at": "2026-12-08T17:28:50.193Z",
       "related_items": [
         "peripherals-keyboard-asus",
         "dock-dell-wd15",
@@ -3137,7 +3137,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.390Z",
-      "updated_at": "2026-11-17T23:00:16.015Z",
+      "updated_at": "2026-12-08T17:28:50.195Z",
       "public_token": "7yHhCjKcIcl9",
       "channels": {
         "facebook": {
@@ -3231,7 +3231,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.391Z",
-      "updated_at": "2026-11-17T23:00:16.015Z",
+      "updated_at": "2026-12-08T17:28:50.197Z",
       "public_token": "TKgh0oM8pTNG",
       "channels": {
         "facebook": {
@@ -3343,7 +3343,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.392Z",
-      "updated_at": "2026-11-16T23:38:23.439Z",
+      "updated_at": "2026-12-08T17:28:50.199Z",
       "related_items": [],
       "public_token": "OwujI03BGk_s",
       "channels": {
@@ -3367,6 +3367,467 @@
           "last_synced_at": null
         }
       }
+    },
+    {
+      "id": "fitness-bench",
+      "sku": "LGL-OTH-BENCH-927",
+      "title": "MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller",
+      "category": "Fitness & Sports",
+      "brand": "MAGICFIT",
+      "model": "Adjustable Utility Weight Bench",
+      "condition": "good",
+      "location": {
+        "public_region": {
+          "country": "CA",
+          "region": "ON",
+          "city": "Milton",
+          "postal_area": "L9T area"
+        },
+        "internal_sidelining": {
+          "zone": "Fitness Area",
+          "shelf_or_bin": "Fitness Floor Area"
+        }
+      },
+      "specs": {
+        "inferred_from_path": "Fitness/Bench",
+        "media_count": 8,
+        "adjustment_positions": "7-position pin-lock ladder (flat, incline, decline)",
+        "upholstery": "Black padded vinyl with red MAGICFIT trim",
+        "leg_attachment": "Foam leg-hold / decline roller with locking pin",
+        "frame": "Heavy-duty powder-coated steel",
+        "weight_kg": 16,
+        "fulfillment": "Local Pickup (Milton, ON - Neutral Public Landmark)",
+        "related_items": [
+          "fitness-stand",
+          "fitness-dumbell-barbell",
+          "fitness-weights"
+        ]
+      },
+      "clearance_identifiers": {
+        "tokenized_tags": [],
+        "vault_ref": "vlt_fitness-bench"
+      },
+      "pricing": {
+        "currency": "CAD",
+        "fast_liquidation": 55,
+        "fair_market": 75,
+        "optimistic_anchor": 95,
+        "active_price": 75
+      },
+      "circular_metrics": {
+        "estimated_weight_kg": 1,
+        "refurb_status": "ready_for_curation"
+      },
+      "status": "active",
+      "media": {
+        "primary_image": "Sales/Fitness/Bench/IMG_0005.jpg",
+        "gallery": [
+          "Sales/Fitness/Bench/IMG_0005.jpg",
+          "Sales/Fitness/Bench/IMG_0016.jpg",
+          "Sales/Fitness/Bench/IMG_0017.jpg",
+          "Sales/Fitness/Bench/IMG_0019.jpg",
+          "Sales/Fitness/Bench/IMG_0020.jpg",
+          "Sales/Fitness/Bench/IMG_0021.jpg",
+          "Sales/Fitness/Bench/IMG_0022.jpg",
+          "Sales/Fitness/Bench/IMG_0023.jpg"
+        ]
+      },
+      "syndication": {
+        "facebook": {
+          "title": "MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller",
+          "description": "MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller\n\nCondition: GOOD\n\nKey Specs & Details:\n• adjustment positions: 7-position pin-lock ladder (flat, incline, decline)\n• upholstery: Black padded vinyl with red MAGICFIT trim\n• leg attachment: Foam leg-hold / decline roller with locking pin\n• frame: Heavy-duty powder-coated steel\n• weight kg: 16\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-stand,fitness-dumbell-barbell,fitness-weights\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
+          "tags": [
+            "Fitness & Sports",
+            "MAGICFIT",
+            "Adjustable Utility Weight Bench"
+          ]
+        },
+        "kijiji": {
+          "title": "MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller - Milton (L9T area)",
+          "description": "For sale: MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller in good condition.\n\nSpecifications:\n• adjustment positions: 7-position pin-lock ladder (flat, incline, decline)\n• upholstery: Black padded vinyl with red MAGICFIT trim\n• leg attachment: Foam leg-hold / decline roller with locking pin\n• frame: Heavy-duty powder-coated steel\n• weight kg: 16\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-stand,fitness-dumbell-barbell,fitness-weights\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
+          "tags": [
+            "Fitness & Sports",
+            "MAGICFIT",
+            "local pickup",
+            "shipping available",
+            "classifieds"
+          ]
+        },
+        "ebay": {
+          "title": "MAGICFIT Adjustable Utility Weight Bench MAGICFIT Adjustable Incline/Decline Wei",
+          "description": "Item: MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller\nBrand: MAGICFIT\nModel: Adjustable Utility Weight Bench\nCondition: good\n\nSpecifications:\n• adjustment positions: 7-position pin-lock ladder (flat, incline, decline)\n• upholstery: Black padded vinyl with red MAGICFIT trim\n• leg attachment: Foam leg-hold / decline roller with locking pin\n• frame: Heavy-duty powder-coated steel\n• weight kg: 16\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-stand,fitness-dumbell-barbell,fitness-weights\n\nShipping: Worldwide / North America tracked shipping available.",
+          "shipping_weight_kg": 1
+        }
+      },
+      "public_token": "nCQ6D3E3H2ES",
+      "channels": {
+        "facebook": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "kijiji": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "ebay": {
+          "status": "not_listed",
+          "listing_id": null,
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        }
+      },
+      "created_at": "2026-12-08T17:28:50.167Z",
+      "updated_at": "2026-12-08T17:37:34.785Z"
+    },
+    {
+      "id": "fitness-dumbell-barbell",
+      "sku": "LGL-OTH-DUMBELLB-798",
+      "title": "Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles",
+      "category": "Fitness & Sports",
+      "brand": "York / Standard 1\"",
+      "model": "1\" Threaded Barbell + 2x Dumbbell Handles",
+      "condition": "good",
+      "location": {
+        "public_region": {
+          "country": "CA",
+          "region": "ON",
+          "city": "Milton",
+          "postal_area": "L9T area"
+        },
+        "internal_sidelining": {
+          "zone": "Fitness Area",
+          "shelf_or_bin": "Fitness Floor Area"
+        }
+      },
+      "specs": {
+        "inferred_from_path": "Fitness/Dumbell + Barbell",
+        "media_count": 6,
+        "bar_diameter": "1-inch (25.4 mm) standard threaded sleeves",
+        "included": "1x full-length chrome threaded barbell, 2x chrome dumbbell handles with knurled black rubber grips, red star spinlock collars",
+        "collar_type": "Threaded 6-point star spinlock collars",
+        "weight_kg": 9,
+        "fulfillment": "Local Pickup (Milton, ON - Neutral Public Landmark)",
+        "related_items": [
+          "fitness-weights",
+          "fitness-stand",
+          "fitness-bench"
+        ]
+      },
+      "clearance_identifiers": {
+        "tokenized_tags": [],
+        "vault_ref": "vlt_fitness-dumbell-barbell"
+      },
+      "pricing": {
+        "currency": "CAD",
+        "fast_liquidation": 35,
+        "fair_market": 50,
+        "optimistic_anchor": 65,
+        "active_price": 50
+      },
+      "circular_metrics": {
+        "estimated_weight_kg": 1,
+        "refurb_status": "ready_for_curation"
+      },
+      "status": "active",
+      "media": {
+        "primary_image": "Sales/Fitness/Dumbell + Barbell/IMG_0009.jpg",
+        "gallery": [
+          "Sales/Fitness/Dumbell + Barbell/IMG_0009.jpg",
+          "Sales/Fitness/Dumbell + Barbell/IMG_0010.jpg",
+          "Sales/Fitness/Dumbell + Barbell/IMG_0011.jpg",
+          "Sales/Fitness/Dumbell + Barbell/IMG_0023.jpg",
+          "Sales/Fitness/Dumbell + Barbell/IMG_0024.jpg",
+          "Sales/Fitness/Dumbell + Barbell/IMG_0025.jpg"
+        ]
+      },
+      "syndication": {
+        "facebook": {
+          "title": "Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles",
+          "description": "Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles\n\nCondition: GOOD\n\nKey Specs & Details:\n• bar diameter: 1-inch (25.4 mm) standard threaded sleeves\n• included: 1x full-length chrome threaded barbell, 2x chrome dumbbell handles with knurled black rubber grips, red star spinlock collars\n• collar type: Threaded 6-point star spinlock collars\n• weight kg: 9\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-weights,fitness-stand,fitness-bench\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
+          "tags": [
+            "Fitness & Sports",
+            "York / Standard 1\"",
+            "1\" Threaded Barbell + 2x Dumbbell Handles"
+          ]
+        },
+        "kijiji": {
+          "title": "Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles - Milton (L9T area)",
+          "description": "For sale: Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles in good condition.\n\nSpecifications:\n• bar diameter: 1-inch (25.4 mm) standard threaded sleeves\n• included: 1x full-length chrome threaded barbell, 2x chrome dumbbell handles with knurled black rubber grips, red star spinlock collars\n• collar type: Threaded 6-point star spinlock collars\n• weight kg: 9\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-weights,fitness-stand,fitness-bench\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
+          "tags": [
+            "Fitness & Sports",
+            "York / Standard 1\"",
+            "local pickup",
+            "shipping available",
+            "classifieds"
+          ]
+        },
+        "ebay": {
+          "title": "York / Standard 1\" 1\" Threaded Barbell + 2x Dumbbell Handles Standard 1\" Chrome ",
+          "description": "Item: Standard 1\" Chrome Threaded Barbell & Pair of Spinlock Dumbbell Handles\nBrand: York / Standard 1\"\nModel: 1\" Threaded Barbell + 2x Dumbbell Handles\nCondition: good\n\nSpecifications:\n• bar diameter: 1-inch (25.4 mm) standard threaded sleeves\n• included: 1x full-length chrome threaded barbell, 2x chrome dumbbell handles with knurled black rubber grips, red star spinlock collars\n• collar type: Threaded 6-point star spinlock collars\n• weight kg: 9\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-weights,fitness-stand,fitness-bench\n\nShipping: Worldwide / North America tracked shipping available.",
+          "shipping_weight_kg": 1
+        }
+      },
+      "public_token": "axk5dHuSQI7e",
+      "channels": {
+        "facebook": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "kijiji": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "ebay": {
+          "status": "not_listed",
+          "listing_id": null,
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        }
+      },
+      "created_at": "2026-12-08T17:28:50.169Z",
+      "updated_at": "2026-12-08T17:37:34.792Z"
+    },
+    {
+      "id": "fitness-stand",
+      "sku": "LGL-OTH-STAND-633",
+      "title": "Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms",
+      "category": "Fitness & Sports",
+      "brand": "Generic / Home Gym",
+      "model": "Adjustable Squat & Bench Rack Stand",
+      "condition": "good",
+      "location": {
+        "public_region": {
+          "country": "CA",
+          "region": "ON",
+          "city": "Milton",
+          "postal_area": "L9T area"
+        },
+        "internal_sidelining": {
+          "zone": "Fitness Area",
+          "shelf_or_bin": "Fitness Floor Area"
+        }
+      },
+      "specs": {
+        "inferred_from_path": "Fitness/Stand",
+        "media_count": 8,
+        "features": "Adjustable height uprights with ring-pins & tightening knobs, red safety spotter arms, top barbell J-catches",
+        "storage": "Dual rear standard 1\" weight-plate storage pegs",
+        "frame": "Black powder-coated square steel tubing",
+        "compatibility": "Standard 1\" and Olympic barbells; pairs with adjustable bench",
+        "weight_kg": 20,
+        "fulfillment": "Local Pickup (Milton, ON - Neutral Public Landmark)",
+        "related_items": [
+          "fitness-bench",
+          "fitness-dumbell-barbell",
+          "fitness-weights"
+        ]
+      },
+      "clearance_identifiers": {
+        "tokenized_tags": [],
+        "vault_ref": "vlt_fitness-stand"
+      },
+      "pricing": {
+        "currency": "CAD",
+        "fast_liquidation": 90,
+        "fair_market": 120,
+        "optimistic_anchor": 150,
+        "active_price": 120
+      },
+      "circular_metrics": {
+        "estimated_weight_kg": 1,
+        "refurb_status": "ready_for_curation"
+      },
+      "status": "active",
+      "media": {
+        "primary_image": "Sales/Fitness/Stand/IMG_0005.jpg",
+        "gallery": [
+          "Sales/Fitness/Stand/IMG_0005.jpg",
+          "Sales/Fitness/Stand/IMG_0023.jpg",
+          "Sales/Fitness/Stand/IMG_0024.jpg",
+          "Sales/Fitness/Stand/IMG_0025.jpg",
+          "Sales/Fitness/Stand/IMG_0026.jpg",
+          "Sales/Fitness/Stand/IMG_0027.jpg",
+          "Sales/Fitness/Stand/IMG_0028.jpg",
+          "Sales/Fitness/Stand/IMG_0029.jpg"
+        ]
+      },
+      "syndication": {
+        "facebook": {
+          "title": "Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms",
+          "description": "Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms\n\nCondition: GOOD\n\nKey Specs & Details:\n• features: Adjustable height uprights with ring-pins & tightening knobs, red safety spotter arms, top barbell J-catches\n• storage: Dual rear standard 1\" weight-plate storage pegs\n• frame: Black powder-coated square steel tubing\n• compatibility: Standard 1\" and Olympic barbells; pairs with adjustable bench\n• weight kg: 20\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-bench,fitness-dumbell-barbell,fitness-weights\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
+          "tags": [
+            "Fitness & Sports",
+            "Generic / Home Gym",
+            "Adjustable Squat & Bench Rack Stand"
+          ]
+        },
+        "kijiji": {
+          "title": "Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms - Milton (L9T area)",
+          "description": "For sale: Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms in good condition.\n\nSpecifications:\n• features: Adjustable height uprights with ring-pins & tightening knobs, red safety spotter arms, top barbell J-catches\n• storage: Dual rear standard 1\" weight-plate storage pegs\n• frame: Black powder-coated square steel tubing\n• compatibility: Standard 1\" and Olympic barbells; pairs with adjustable bench\n• weight kg: 20\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-bench,fitness-dumbell-barbell,fitness-weights\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
+          "tags": [
+            "Fitness & Sports",
+            "Generic / Home Gym",
+            "local pickup",
+            "shipping available",
+            "classifieds"
+          ]
+        },
+        "ebay": {
+          "title": "Generic / Home Gym Adjustable Squat & Bench Rack Stand Adjustable Steel Squat & ",
+          "description": "Item: Adjustable Steel Squat & Bench Press Rack Stand with Spotter Arms\nBrand: Generic / Home Gym\nModel: Adjustable Squat & Bench Rack Stand\nCondition: good\n\nSpecifications:\n• features: Adjustable height uprights with ring-pins & tightening knobs, red safety spotter arms, top barbell J-catches\n• storage: Dual rear standard 1\" weight-plate storage pegs\n• frame: Black powder-coated square steel tubing\n• compatibility: Standard 1\" and Olympic barbells; pairs with adjustable bench\n• weight kg: 20\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-bench,fitness-dumbell-barbell,fitness-weights\n\nShipping: Worldwide / North America tracked shipping available.",
+          "shipping_weight_kg": 1
+        }
+      },
+      "public_token": "zq0YgutzpwEu",
+      "channels": {
+        "facebook": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "kijiji": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "ebay": {
+          "status": "not_listed",
+          "listing_id": null,
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        }
+      },
+      "created_at": "2026-12-08T17:28:50.171Z",
+      "updated_at": "2026-12-08T17:37:34.788Z"
+    },
+    {
+      "id": "fitness-weights",
+      "sku": "LGL-OTH-WEIGHTS-792",
+      "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)",
+      "category": "Fitness & Sports",
+      "brand": "York Barbell / Weider",
+      "model": "Standard 1\" Hole Weight Plates Lot",
+      "condition": "good",
+      "location": {
+        "public_region": {
+          "country": "CA",
+          "region": "ON",
+          "city": "Milton",
+          "postal_area": "L9T area"
+        },
+        "internal_sidelining": {
+          "zone": "Fitness Area",
+          "shelf_or_bin": "Fitness Floor Area"
+        }
+      },
+      "specs": {
+        "inferred_from_path": "Fitness/Weights",
+        "media_count": 8,
+        "hole_diameter": "1-inch standard center bore",
+        "cast_iron_plates": "York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates",
+        "vinyl_plates": "York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)",
+        "cosmetic_notes": "Normal surface patina/wear on vintage cast iron; vinyl shells intact",
+        "weight_kg": 55,
+        "fulfillment": "Local Pickup (Milton, ON - Neutral Public Landmark)",
+        "related_items": [
+          "fitness-dumbell-barbell",
+          "fitness-stand",
+          "fitness-bench"
+        ]
+      },
+      "clearance_identifiers": {
+        "tokenized_tags": [],
+        "vault_ref": "vlt_fitness-weights"
+      },
+      "pricing": {
+        "currency": "CAD",
+        "fast_liquidation": 75,
+        "fair_market": 100,
+        "optimistic_anchor": 130,
+        "active_price": 100
+      },
+      "circular_metrics": {
+        "estimated_weight_kg": 1,
+        "refurb_status": "ready_for_curation"
+      },
+      "status": "active",
+      "media": {
+        "primary_image": "Sales/Fitness/Weights/IMG_0005.jpg",
+        "gallery": [
+          "Sales/Fitness/Weights/IMG_0005.jpg",
+          "Sales/Fitness/Weights/IMG_0006.jpg",
+          "Sales/Fitness/Weights/IMG_0007.jpg",
+          "Sales/Fitness/Weights/IMG_0008.jpg",
+          "Sales/Fitness/Weights/IMG_0012.jpg",
+          "Sales/Fitness/Weights/IMG_0013.jpg",
+          "Sales/Fitness/Weights/IMG_0014.jpg",
+          "Sales/Fitness/Weights/IMG_0015.jpg"
+        ]
+      },
+      "syndication": {
+        "facebook": {
+          "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)",
+          "description": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)\n\nCondition: GOOD\n\nKey Specs & Details:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nPickup Location: Public community landmark in Milton (L9T area).\nShipping: Tracked Canada-wide & International shipping available (buyer pays shipping).\nPayment: Cash or Interac e-Transfer upon inspection.",
+          "tags": [
+            "Fitness & Sports",
+            "York Barbell / Weider",
+            "Standard 1\" Hole Weight Plates Lot"
+          ]
+        },
+        "kijiji": {
+          "title": "York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl) - Milton (L9T area)",
+          "description": "For sale: York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl) in good condition.\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nLocation: Safe public meeting at a central community landmark in Milton (L9T area).\nShipping: Tracked shipping across Canada and internationally available at buyer's cost.\nContact for any questions or to arrange hand-off.",
+          "tags": [
+            "Fitness & Sports",
+            "York Barbell / Weider",
+            "local pickup",
+            "shipping available",
+            "classifieds"
+          ]
+        },
+        "ebay": {
+          "title": "York Barbell / Weider Standard 1\" Hole Weight Plates Lot York Barbell & Weider S",
+          "description": "Item: York Barbell & Weider Standard 1\" Weight Plates Assortment (Cast Iron & Vinyl)\nBrand: York Barbell / Weider\nModel: Standard 1\" Hole Weight Plates Lot\nCondition: good\n\nSpecifications:\n• hole diameter: 1-inch standard center bore\n• cast iron plates: York Barbell 25 lb (11.4 kg) Made in Canada, 10 lb 3-grip cast iron, Weider 5 kg cast iron, York Barbell 5 lb cast iron, additional iron plates\n• vinyl plates: York Barbell Made in Canada tan/gold plates (10 lb / 4.5 kg, 5 lb / 2.3 kg, 2.5 lb / 1.1 kg)\n• cosmetic notes: Normal surface patina/wear on vintage cast iron; vinyl shells intact\n• weight kg: 55\n• fulfillment: Local Pickup (Milton, ON - Neutral Public Landmark)\n• related items: fitness-dumbell-barbell,fitness-stand,fitness-bench\n\nShipping: Worldwide / North America tracked shipping available.",
+          "shipping_weight_kg": 1
+        }
+      },
+      "public_token": "Y_mivomDovzr",
+      "channels": {
+        "facebook": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "kijiji": {
+          "status": "not_listed",
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        },
+        "ebay": {
+          "status": "not_listed",
+          "listing_id": null,
+          "url": null,
+          "posted_at": null,
+          "last_synced_at": null
+        }
+      },
+      "created_at": "2026-12-08T17:28:50.173Z",
+      "updated_at": "2026-12-08T17:37:34.795Z"
     }
   ]
 }

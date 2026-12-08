@@ -5,7 +5,7 @@
 > **Git Remote:** `git@github.com:alhamz/letgolist.git` (`origin/master` synced)  
 > **Current Status:** Deployed Live to Cloudflare Pages (`https://letgolist.pages.dev`)  
 > **Production Hostname:** `letgolist.pages.dev` (Cloudflare Pages legacy static workflow)  
-> **Last Updated:** 2026-12-03
+> **Last Updated:** 2026-12-08
 
 ---
 
@@ -25,18 +25,19 @@ This project strictly adheres to the homelab network topology defined in `/Users
 
 ## 2. Active Inventory Baseline (`Sales/` Directory)
 
-Total scanned items: **10 top-level categories**, 403MB media assets:
+Total scanned items: **11 top-level categories**, 34 curated lots:
 
-1. **`CarSeats`**: `AhmedBooster` (4 photos), `EvenFloTriumph` (6 photos), `HarmonyCommanderDeluxe` (3 photos).
+1. **`CarSeats`**: `HighbackBooster` (4 photos), `EvenFloTriumph` (6 photos), `HarmonyCommanderDeluxe` (3 photos).
 2. **`Dock`**: Dell `WD15` (2 photos), Dell `WD19S` (2 photos).
 3. **`Firewall`**: Dell SonicWall `TZ300W` (3 photos).
-4. **`iPad`**: 6th Gen (`#0` 5 photos, `#1` 3 photos), 9th Gen (`#0` 3 photos, `#1` 5 photos), Accessories (`LogitechCase`, `PinkCase`, `ZAGG Keyboard Case`).
-5. **`iPhones`**: `iPhone11Pro`, `iPhone6S`, `iPhone7s`, `iPhone8Plus`.
-6. **`Latitutde`**: Dell Latitude enterprise laptops (`%1` through `%6`).
-7. **`Networking`**: Powerline adapters (2 photos), TP-Link PoE injector (4 photos).
-8. **`Peripherals`**: ASUS keyboard (4 photos), Microsoft Designer keyboard and mouse (3 photos).
-9. **`SurfacePros`**: Microsoft Surface Pro units (`_1` 4 photos, `_2` 4 photos).
-10. **`Treadmill`**: Motorized folding treadmill (3 photos, 1 demonstration video).
+4. **`Fitness`**: `Bench` (MAGICFIT adjustable, 8 photos), `Dumbell + Barbell` (1" threaded set, 6 photos), `Stand` (squat/bench rack, 8 photos), `Weights` (York Barbell & Weider 1" plates, 8 photos).
+5. **`iPad`**: 6th Gen (`#0` 5 photos, `#1` 3 photos), 9th Gen (`#0` 3 photos, `#1` 5 photos), Accessories (`LogitechCase`, `PinkCase`, `ZAGG Keyboard Case`).
+6. **`iPhones`**: `iPhone11Pro`, `iPhone6S`, `iPhone7s`, `iPhone8Plus`.
+7. **`Latitutde`**: Dell Latitude enterprise laptops (`%1` through `%6`).
+8. **`Networking`**: Powerline adapters (2 photos), TP-Link PoE injector (4 photos).
+9. **`Peripherals`**: ASUS keyboard (4 photos), Microsoft Designer keyboard and mouse (3 photos).
+10. **`SurfacePros`**: Microsoft Surface Pro units (`_1` 4 photos, `_2` 4 photos).
+11. **`Treadmill`**: Motorized folding treadmill (3 photos, 1 demonstration video).
 
 ---
 
@@ -58,7 +59,11 @@ Total scanned items: **10 top-level categories**, 403MB media assets:
   - Curated Batch 5 (Networking): 3 networking lots activated (SonicWall TZ300W Wireless-AC @ $75 CAD with power brick & antenna, Speedy Link 200Mbps Powerline Kit pair @ $25 CAD, TP-Link TL-POE150S Gigabit PoE Injector @ $20 CAD like new in film).
   - Curated Batch 6 (Baby Gear & Fitness): 3x Car Seats marked `'sold'` (Evenflo Triumph, Highback Booster, Harmony Commander Deluxe); 1x XTERRA TR955 Folding Motorized Treadmill activated ($340 CAD with power incline, speakers, cooling fan, video demo verified).
   - Curated Batch 7 (Desktop Peripherals): 2 desktop keyboard & mouse sets activated (ASUS G01 Backlit Keyboard + USB Mouse Set @ $30 CAD; Microsoft Designer Bluetooth Wireless Keyboard & Mouse Set @ $45 CAD).
-  - **Full Portfolio Metrics:** 30 total lots (24 active @ $4,210 CAD total value, 1 in-use, 5 sold, 0 draft; 130.8 kg e-waste diverted). All 30 standalone HTML profiles compiled in `dist/` and `dist/items/`.
+  - **Full Portfolio Metrics:** 34 total lots (28 active @ $4,580 CAD total value, 1 in-use, 5 sold, 0 draft; 134.8 kg e-waste diverted). All 34 standalone HTML profiles compiled in `dist/l/` and `admin/index.html`.
+- [x] **Milestone 3.3: `Sales/Intake` Staging, OneDrive Diff & Automated Fitness Curation (Completed)**
+  - Added `Sales/Intake/` staging inbox, `IntakeManager` (`src/scanner/intake.js`), `letgo intake` CLI, and `CatalogScanner` exclusion of `Sales/Intake/`.
+  - Added `letgo curate --json=<file>` batch non-interactive curation and `Fitness` category/location inference in `CatalogScanner`.
+  - Diffed `~/Library/CloudStorage/OneDrive-Personal/Sales` against local `Sales/`, imported 4 new `Fitness` lots (`Bench`, `Stand`, `Dumbell + Barbell`, `Weights`), converted 30 `.heic` photos to `.jpg` via `sips`, curated all 4 lots via visual inspection + regional Canadian comps, rebuilt `dist/` (34 pages) and `syndication_bundles/` (28 active bundles).
 - [x] **Milestone 4: Regional Market Pricing & Syndication Generator** (`src/syndication/exporter.js`, `bin/letgo.js export/export-all`, formatted ad copy bundles for Facebook Marketplace, Kijiji, and eBay, `syndication_bundles/` with 24 active listing bundles + master index, 2/2 tests passing).
 - [x] **Milestone 5.1: Standalone Item Webpage Generator (Cloudflare Pages Ready)** (`src/generator/pageGenerator.js`, `bin/letgo.js build/render`, 30 standalone item profiles in `dist/items/`, responsive photo/video gallery, OpenGraph & Schema.org JSON-LD metadata, 7/7 tests passing).
 - [x] **Milestone 5.2: GitHub Remote & Cloudflare Pages CI/CD Setup** (Repository `alhamz/letgolist` deployed live to Cloudflare Pages at `https://letgolist.pages.dev`; automated CI/CD builds on git push to `master`/`main`).
