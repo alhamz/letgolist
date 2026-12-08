@@ -68,6 +68,7 @@ export class SdClient {
     affected_cis = [],
     justification,
     time_window = 'immediate',
+    parameters = {},
     schema_version = '1.0',
   }) {
     if (!justification) {
@@ -81,6 +82,7 @@ export class SdClient {
       affected_cis,
       justification,
       time_window,
+      parameters,
     });
   }
 }
