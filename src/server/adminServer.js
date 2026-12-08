@@ -205,6 +205,20 @@ export class AdminServer {
         return;
       }
 
+      if (req.method === 'POST' && urlPath === '/api/post-all') {
+        const body = await this._readJsonBody(req);
+        const channel = (body.channel || 'facebook').toLowerCase();
+        const mode = body.mode || 'draft';
+        this.store.ensureAllTokensAndChannels();
+        const pending = this.store.read().items.filter(
+          i => i.status === 'active' && (i.channels?.[channel]?.status || 'not_listed') === 'not_listed'
+        );
+        const batch = body.limit ? pending.slice(0, Number(body.limit)) : pending;
+        const result = await this.poster.postBatch(batch, channel, { mode });
+        this._sendJson(res, 200, result);
+        return;
+      }
+
       res.writeHead(404);
       res.end('Not found');
     } catch (err) {

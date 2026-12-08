@@ -46,6 +46,7 @@ COMMANDS:
   links                  List active items with their scattered /l/<token>.html URLs and channel status
   channels <id|list>     View or update live marketplace URLs/IDs (--fb=URL --kijiji=URL --ebay=ID)
   post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji|ebay [--draft]
+  post-all               Batch-stage all active unlisted items for --channel=facebook|kijiji|ebay [--draft] [--limit=N]
   advise [id]            Show local Milton/GTA channel & exposure recommendations (from community & market data)
   sold <id>              Mark item sold, re-render public page, and flag other channels for delisting
   pii-audit              Run piiScrub audit over all inventory records to ensure zero PII leakage
@@ -553,6 +554,32 @@ async function handlePost(args) {
   console.log(JSON.stringify(res, null, 2));
 }
 
+async function handlePostAll(args) {
+  let channel = 'facebook';
+  let limit = Infinity;
+  const draft = args.includes('--draft') || !args.includes('--review');
+
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a.startsWith('--channel=')) channel = a.slice('--channel='.length).toLowerCase();
+    else if (a === '--channel') channel = (args[++i] || '').toLowerCase();
+    else if (a.startsWith('--limit=')) limit = Number(a.slice('--limit='.length)) || Infinity;
+    else if (a === '--limit') limit = Number(args[++i]) || Infinity;
+  }
+
+  const store = new InventoryStore();
+  store.ensureAllTokensAndChannels();
+  const pending = store.read().items.filter(
+    i => i.status === 'active' && (i.channels?.[channel]?.status || 'not_listed') === 'not_listed'
+  );
+  const batch = Number.isFinite(limit) ? pending.slice(0, limit) : pending;
+
+  console.log(`\nStaging ${batch.length} active unlisted item(s) for ${channel} (mode=${draft ? 'draft' : 'review'})...\n`);
+  const poster = new AssistedPoster();
+  const res = await poster.postBatch(batch, channel, { mode: draft ? 'draft' : 'review' });
+  console.log(JSON.stringify(res, null, 2));
+}
+
 function handleExport(args) {
   const itemId = args[0];
   if (!itemId) {
@@ -708,6 +735,9 @@ async function main() {
       break;
     case 'post':
       await handlePost(args.slice(1));
+      break;
+    case 'post-all':
+      await handlePostAll(args.slice(1));
       break;
     case 'advise':
       handleAdvise(args.slice(1));

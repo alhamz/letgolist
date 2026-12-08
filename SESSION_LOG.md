@@ -439,3 +439,18 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Automated Curation Enhancements:** Added `Fitness` category/location inference in `CatalogScanner` and `node bin/letgo.js curate --json=<file>` batch non-interactive curation in `bin/letgo.js`.
 - **OneDrive Sync & Fitness Curation:** Diffed `~/Library/CloudStorage/OneDrive-Personal/Sales` vs local `Sales/`, imported 4 new `Fitness` lots (`Bench`, `Stand`, `Dumbell + Barbell`, `Weights`), converted 30 `.heic` photos to `.jpg` via `sips`, removed duplicate draft `carseats-highbackbooster`, and curated all 4 lots from multi-angle photo inspection + Canadian Kijiji/Marketplace comps (`fitness-bench` $75, `fitness-stand` $120, `fitness-dumbell-barbell` $50, `fitness-weights` $100 CAD; total active value $4,580 CAD across 28 active lots).
 - **Verification:** `npm test` passed **16/16** tests; `node bin/letgo.js build` generated 34 scattered pages in `dist/l/` + `admin/index.html`; `node bin/letgo.js export-all` generated 28 active bundles in `syndication_bundles/`; `pii-audit` reported 0 warnings on the 4 new Fitness lots.
+
+---
+
+## 2026-12-08T13:49:00-05:00 — Multi-Channel Posting Automation, Batch Draft Runner & Local Channel Advisor
+
+- **Playwright & Multi-Channel Posting (`src/automation/assistedPoster.js`):**
+  - Installed `playwright` + Chromium (`159.0.8154.6`) with `.playwright-profile/` persistent session.
+  - Added Facebook Marketplace **Save draft** automation (`--draft` mode), macOS native notifications (`osascript`), `SingletonLock` protection, auto-capture of live listing URLs on Publish, and `postBatch()` for sequential single-session batch drafting.
+  - Added **Kijiji Ontario** (`Milton, ON` location + title/price/description/photos) and **eBay Canada** (`ebay.ca/sl/sell`) pre-fill handlers.
+- **Local Channel & Community Intelligence (`src/analytics/channelAdvisor.js`, `bin/letgo.js advise`):**
+  - Added Milton / Halton / GTA channel scoring (Facebook Marketplace, Kijiji, eBay) + up-and-coming/niche apps (Karrot, RedFlagDeals BST, Play It Again Sports) and local safety tips.
+- **OneDrive Diff & Batch CLI (`src/scanner/oneDriveSync.js`, `bin/letgo.js`, `src/server/adminServer.js`):**
+  - Added `sync [--dry-run]`, `post-all --channel=... [--draft] [--limit=N]`, `GET /api/advise`, `POST /api/post`, `POST /api/post-all`, and `POST /api/sync`.
+  - Recorded `fitness-bench`, `fitness-stand`, and `fitness-dumbell-barbell` as Facebook `draft_saved`.
+- **Verification:** `npm test` passed **21/21** tests.

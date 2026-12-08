@@ -1,13 +1,22 @@
 /**
  * letgolist - Assisted Marketplace Poster (Playwright Persistent Profile)
- * Pre-fills Facebook Marketplace & Kijiji listing forms using the user's
- * logged-in browser profile, uploads local photos, and pauses at Publish.
+ * Pre-fills Facebook Marketplace, Kijiji Ontario, and eBay Canada listing forms
+ * using a persistent browser profile (.playwright-profile/), uploads local photos,
+ * supports automated Facebook Save Draft + macOS notifications, and auto-captures
+ * live listing URLs on Publish.
  */
 
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { execFile } from 'node:child_process';
 import { SyndicationExporter } from '../syndication/exporter.js';
 import { InventoryStore } from '../model/schema.js';
+
+const CHANNEL_URLS = {
+  facebook: 'https://www.facebook.com/marketplace/create/item',
+  kijiji: 'https://www.kijiji.ca/p-select-category.html',
+  ebay: 'https://www.ebay.ca/sl/sell',
+};
 
 export class AssistedPoster {
   constructor(options = {}) {
@@ -61,56 +70,71 @@ export class AssistedPoster {
     };
   }
 
-  /**
-   * Launches a persistent Chromium session (logged-in cookies preserved in .playwright-profile/)
-   * and pre-fills the marketplace form.
-   * - mode='draft': attempts to click Save Draft (on Facebook), records 'draft_saved', and closes browser.
-   * - mode='review': leaves browser open for operator Publish and auto-captures live listing URL on redirect.
-   */
-  async launchAssistedPost(item, channel, options = {}) {
-    const mode = options.mode || 'review';
-    const payload = this.buildPostingPayload(item, channel);
-
+  async _openContext() {
     let playwright;
     try {
       playwright = await import('playwright');
     } catch {
-      return {
-        status: 'playwright_missing',
-        message: 'Playwright is not installed. Run `npm install -D playwright` (or `npx playwright install chromium`) to enable assisted browser pre-fill.',
-        payload,
-      };
+      return { errorStatus: 'playwright_missing', message: 'Playwright is not installed. Run `npm install -D playwright && npx playwright install chromium`.' };
     }
 
-    const context = await playwright.chromium.launchPersistentContext(this.profileDir, {
-      headless: false,
-      viewport: { width: 1360, height: 900 },
-    });
+    try {
+      const context = await playwright.chromium.launchPersistentContext(this.profileDir, {
+        headless: false,
+        viewport: { width: 1360, height: 900 },
+      });
+      return { context };
+    } catch (err) {
+      if (String(err.message).includes('ProcessSingleton') || String(err.message).includes('SingletonLock')) {
+        return {
+          errorStatus: 'profile_locked',
+          message: 'Another letgolist Chromium window is still open and locking .playwright-profile/. Close that Chromium window first, then retry.',
+        };
+      }
+      throw err;
+    }
+  }
 
-    const page = context.pages()[0] || await context.newPage();
-    const store = new InventoryStore({ projectRoot: this.projectRoot });
-
-    // Auto-capture live listing URL when user clicks Publish and the marketplace redirects
+  _attachNavigationWatcher(page, item, channel, mode, store) {
     page.on('framenavigated', frame => {
       if (frame !== page.mainFrame()) return;
       const url = frame.url();
       const isLive =
-        (payload.channel === 'facebook' && /facebook\.com\/marketplace\/item\/\d+/.test(url)) ||
-        (payload.channel === 'kijiji' && /kijiji\.ca\/v-/.test(url)) ||
-        (payload.channel === 'ebay' && /ebay\.(ca|com)\/itm\/\d+/.test(url));
+        (channel === 'facebook' && /facebook\.com\/marketplace\/item\/\d+/.test(url)) ||
+        (channel === 'kijiji' && /kijiji\.ca\/v-/.test(url)) ||
+        (channel === 'ebay' && /ebay\.(ca|com)\/itm\/\d+/.test(url));
+
       if (isLive) {
         try {
-          store.updateChannelState(item.id, payload.channel, { status: 'listed', url });
-          console.log(`\n✔ Auto-captured live ${payload.channel} listing URL for ${item.id}: ${url}`);
+          store.updateChannelState(item.id, channel, { status: 'listed', url });
+          console.log(`\n✔ Auto-captured live ${channel} listing URL for ${item.id}: ${url}`);
+          this._notify('letgolist Listing Published', `${item.title} is live on ${channel}.`);
         } catch {
-          // Non-fatal if item store is locked/missing
+          // Non-fatal if store is locked
+        }
+      } else if (
+        mode === 'draft' &&
+        channel === 'facebook' &&
+        /facebook\.com\/marketplace\/you\/selling/.test(url)
+      ) {
+        try {
+          store.updateChannelState(item.id, 'facebook', { status: 'draft_saved', url });
+          this._notify('letgolist Draft Ready', `${item.title} saved as Facebook draft. Ready for your review.`);
+        } catch {
+          // Non-fatal
         }
       }
     });
+  }
+
+  async _processItemOnPage(page, item, channel, mode, store) {
+    const payload = this.buildPostingPayload(item, channel);
+    this._attachNavigationWatcher(page, item, channel, mode, store);
+
+    await page.goto(CHANNEL_URLS[payload.channel], { waitUntil: 'domcontentloaded' });
 
     if (payload.channel === 'facebook') {
-      await page.goto('https://www.facebook.com/marketplace/create/item', { waitUntil: 'domcontentloaded' });
-      await this._tryFillFacebook(page, payload);
+      await this._tryFillFacebook(page, payload, item);
       if (mode === 'draft') {
         const saved = await this._trySaveFacebookDraft(page);
         if (saved) {
@@ -118,7 +142,7 @@ export class AssistedPoster {
             status: 'draft_saved',
             url: 'https://www.facebook.com/marketplace/you/selling',
           });
-          await context.close();
+          this._notify('letgolist Draft Ready', `${item.title} saved as Facebook draft. Ready for your review.`);
           return {
             status: 'draft_saved',
             message: `Saved Facebook Marketplace draft for ${item.id}. Review & publish at https://www.facebook.com/marketplace/you/selling`,
@@ -127,10 +151,8 @@ export class AssistedPoster {
         }
       }
     } else if (payload.channel === 'kijiji') {
-      await page.goto('https://www.kijiji.ca/p-select-category.html', { waitUntil: 'domcontentloaded' });
       await this._tryFillKijiji(page, payload);
     } else if (payload.channel === 'ebay') {
-      await page.goto('https://www.ebay.ca/sl/sell', { waitUntil: 'domcontentloaded' });
       await this._tryFillEbay(page, payload);
     }
 
@@ -141,25 +163,111 @@ export class AssistedPoster {
     };
   }
 
+  /**
+   * Launches a persistent Chromium session for a single item.
+   */
+  async launchAssistedPost(item, channel, options = {}) {
+    const mode = options.mode || 'review';
+    const payload = this.buildPostingPayload(item, channel);
+    const opened = await this._openContext();
+    if (opened.errorStatus) {
+      return { status: opened.errorStatus, message: opened.message, payload };
+    }
+
+    const { context } = opened;
+    const page = context.pages()[0] || await context.newPage();
+    const store = new InventoryStore({ projectRoot: this.projectRoot });
+    const result = await this._processItemOnPage(page, item, payload.channel, mode, store);
+
+    if (result.status === 'draft_saved') {
+      await context.close();
+    }
+    return result;
+  }
+
+  /**
+   * Sequentially stages multiple items in one persistent Chromium session
+   * (ideal for batch Facebook --draft staging without hitting SingletonLock).
+   */
+  async postBatch(items, channel, options = {}) {
+    const mode = options.mode || 'draft';
+    if (!items || items.length === 0) {
+      return { status: 'empty', total: 0, saved: 0, results: [] };
+    }
+
+    const opened = await this._openContext();
+    if (opened.errorStatus) {
+      return { status: opened.errorStatus, message: opened.message, total: items.length, saved: 0, results: [] };
+    }
+
+    const { context } = opened;
+    const store = new InventoryStore({ projectRoot: this.projectRoot });
+    const results = [];
+    let savedCount = 0;
+
+    try {
+      const page = context.pages()[0] || await context.newPage();
+      for (const item of items) {
+        const res = await this._processItemOnPage(page, item, channel, mode, store);
+        results.push({ id: item.id, status: res.status, message: res.message });
+        if (res.status === 'draft_saved') savedCount++;
+      }
+    } finally {
+      await context.close();
+    }
+
+    if (savedCount > 0) {
+      this._notify('letgolist Batch Drafts Ready', `${savedCount}/${items.length} ${channel} draft(s) saved and awaiting your review.`);
+    }
+
+    return {
+      status: 'batch_complete',
+      channel,
+      mode,
+      total: items.length,
+      saved: savedCount,
+      results,
+    };
+  }
+
+  _notify(title, message) {
+    if (process.platform === 'darwin') {
+      const safeTitle = String(title).replace(/"/g, '\\"');
+      const safeMsg = String(message).replace(/"/g, '\\"');
+      execFile('osascript', ['-e', `display notification "${safeMsg}" with title "${safeTitle}"`], () => {});
+    }
+  }
+
   async _trySaveFacebookDraft(page) {
     try {
-      const draftBtn = page.locator('div[role="button"]:has-text("Save Draft"), button:has-text("Save Draft"), [aria-label="Save Draft"]').first();
-      if (await draftBtn.count()) {
+      await page.waitForTimeout(2500);
+      let draftBtn = page.getByRole('button', { name: /save\s*draft/i }).first();
+      if (!(await draftBtn.count())) {
+        draftBtn = page.getByText(/^save\s*draft$/i).first();
+      }
+      await draftBtn.waitFor({ state: 'visible', timeout: 6000 });
+      await draftBtn.scrollIntoViewIfNeeded();
+
+      for (let attempt = 0; attempt < 8; attempt++) {
         const disabled = await draftBtn.getAttribute('aria-disabled');
         if (disabled !== 'true') {
-          await draftBtn.click();
-          await page.waitForTimeout(1500);
+          await draftBtn.click({ force: true });
+          await Promise.race([
+            page.waitForURL(/facebook\.com\/marketplace\/you\/selling/, { timeout: 6000 }),
+            page.waitForTimeout(3000),
+          ]);
           return true;
         }
+        await page.waitForTimeout(500);
       }
-    } catch {
-      // Fall back to leaving browser open for manual review/draft save
+      console.warn('[AssistedPoster] Save draft button remained aria-disabled="true".');
+    } catch (err) {
+      console.warn(`[AssistedPoster] Auto Save draft failed: ${err.message}`);
     }
     return false;
   }
 
-  async _tryFillFacebook(page, payload) {
-    // Best-effort selectors; if user is not logged in yet, browser stays open for login + manual retry.
+  async _tryFillFacebook(page, payload, item = {}) {
     try {
       await page.waitForSelector('input[type="file"]', { timeout: 8000 });
       if (payload.photoPaths.length > 0) {
@@ -171,6 +279,24 @@ export class AssistedPoster {
       const priceInput = page.locator('label:has-text("Price") input, input[aria-label="Price"]').first();
       if (await priceInput.count()) await priceInput.fill(payload.price);
 
+      const condMap = {
+        new: 'New',
+        like_new: 'Used - Like New',
+        good: 'Used - Good',
+        fair: 'Used - Fair',
+      };
+      const condText = condMap[String(item.condition || 'good').toLowerCase()] || 'Used - Good';
+      try {
+        const condDropdown = page.locator('label:has-text("Condition"), [aria-label="Condition"]').first();
+        if (await condDropdown.count()) {
+          await condDropdown.click();
+          const opt = page.locator(`[role="option"]:has-text("${condText}"), [role="menuitem"]:has-text("${condText}")`).first();
+          if (await opt.count()) await opt.click();
+        }
+      } catch {
+        // Ignore dropdown mismatch
+      }
+
       const descInput = page.locator('label:has-text("Description") textarea, textarea[aria-label="Description"]').first();
       if (await descInput.count()) await descInput.fill(payload.description);
     } catch {
@@ -180,7 +306,7 @@ export class AssistedPoster {
 
   async _tryFillKijiji(page, payload) {
     try {
-      const titleInput = page.locator('#AdTitleForm, input[name="postAdForm.title"]').first();
+      const titleInput = page.locator('#AdTitleForm, input[name="postAdForm.title"], input[placeholder*="What are you selling" i]').first();
       if (await titleInput.count()) {
         await titleInput.fill(payload.title);
       }
@@ -192,6 +318,10 @@ export class AssistedPoster {
       if (await priceInput.count()) {
         await priceInput.fill(payload.price);
       }
+      const locationInput = page.locator('#LocationInput, input[name="postAdForm.location"], input[placeholder*="postal code" i]').first();
+      if (await locationInput.count()) {
+        await locationInput.fill('Milton, ON');
+      }
       if (payload.photoPaths.length > 0) {
         const fileInput = page.locator('input[type="file"]').first();
         if (await fileInput.count()) {
@@ -199,7 +329,7 @@ export class AssistedPoster {
         }
       }
     } catch {
-      // Category selection or login wall — leave browser open.
+      // Category selection or login wall — leave browser open for local review.
     }
   }
 
@@ -209,8 +339,16 @@ export class AssistedPoster {
       if (await searchInput.count()) {
         await searchInput.fill(payload.title);
       }
+      const titleInput = page.locator('input[name="title"], input[aria-label*="Item title" i]').first();
+      if (await titleInput.count()) {
+        await titleInput.fill(payload.title);
+      }
+      const priceInput = page.locator('input[name="price"], input[aria-label*="Price" i]').first();
+      if (await priceInput.count()) {
+        await priceInput.fill(payload.price);
+      }
     } catch {
-      // Login wall or Seller Hub layout shift — leave browser open with payload printed.
+      // Login wall or Seller Hub layout shift — leave browser open.
     }
   }
 }

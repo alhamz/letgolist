@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-12-08T18:34:45.800Z",
+  "last_updated": "2026-12-08T18:49:09.329Z",
   "summary": {
     "total_items": 34,
     "active_listings": 28,
@@ -3462,10 +3462,10 @@
       "public_token": "nCQ6D3E3H2ES",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T18:48:53.220Z"
         },
         "kijiji": {
           "status": "not_listed",
@@ -3482,7 +3482,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.167Z",
-      "updated_at": "2026-12-08T17:37:34.785Z"
+      "updated_at": "2026-12-08T18:48:53.220Z"
     },
     {
       "id": "fitness-dumbell-barbell",
@@ -3575,10 +3575,10 @@
       "public_token": "axk5dHuSQI7e",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T18:48:53.228Z"
         },
         "kijiji": {
           "status": "not_listed",
@@ -3595,7 +3595,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.169Z",
-      "updated_at": "2026-12-08T17:37:34.792Z"
+      "updated_at": "2026-12-08T18:48:53.228Z"
     },
     {
       "id": "fitness-stand",
@@ -3691,10 +3691,10 @@
       "public_token": "zq0YgutzpwEu",
       "channels": {
         "facebook": {
-          "status": "not_listed",
-          "url": null,
+          "status": "draft_saved",
+          "url": "https://www.facebook.com/marketplace/you/selling",
           "posted_at": null,
-          "last_synced_at": null
+          "last_synced_at": "2026-12-08T18:48:53.225Z"
         },
         "kijiji": {
           "status": "not_listed",
@@ -3711,7 +3711,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.171Z",
-      "updated_at": "2026-12-08T17:37:34.788Z"
+      "updated_at": "2026-12-08T18:48:53.225Z"
     },
     {
       "id": "fitness-weights",

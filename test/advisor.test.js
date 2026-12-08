@@ -51,3 +51,11 @@ test('AssistedPoster builds valid eBay payload without throwing', () => {
   assert.equal(payload.price, '380');
   assert.ok(payload.showcaseUrl.endsWith('/l/abc123token.html'));
 });
+
+test('AssistedPoster postBatch handles empty item list cleanly', async () => {
+  const poster = new AssistedPoster();
+  const res = await poster.postBatch([], 'facebook', { mode: 'draft' });
+  assert.equal(res.status, 'empty');
+  assert.equal(res.total, 0);
+  assert.equal(res.saved, 0);
+});
