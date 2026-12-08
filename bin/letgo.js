@@ -274,9 +274,13 @@ function handleReport() {
   const rotations = scheduler.evaluateAll(items);
   const due = rotations.filter(r => r.priceActionDue || r.repostDue);
 
+  const listedSummary = store.getListedSummary();
   console.log(`\n==================== letgolist Operator Report ====================`);
   console.log(`  Active: ${active.length} ($${db.summary.total_estimated_value} CAD) | Sold: ${sold.length} | In-Use: ${inUse.length} | Drafts: ${drafts.length}`);
-  console.log(`  Live Listed: ${live.length} | FB Drafts Saved: ${fbDrafts.length} | Unlisted Queue: ${unlisted.length} | Rotation Due: ${due.length}`);
+  console.log(`  Live Listed: ${live.length} ($${listedSummary.listedValue} / $${listedSummary.limitCad} CAD) | FB Drafts Saved: ${fbDrafts.length} | Unlisted Queue: ${unlisted.length} | Rotation Due: ${due.length}`);
+  if (listedSummary.warningActive) {
+    console.log(`  [WARNING] Live listed value ($${listedSummary.listedValue} CAD) exceeds $${listedSummary.warningThresholdCad} CAD threshold (hard cap: $${listedSummary.limitCad} CAD).`);
+  }
   console.log(`===================================================================\n`);
 
   if (live.length > 0) {

@@ -184,6 +184,27 @@ export class InventoryStore {
     return savedItem;
   }
 
+  getListedSummary() {
+    const POSTING_LIMIT_CAD = 600;
+    const WARNING_THRESHOLD_CAD = 500;
+    const items = this.read().items || [];
+    const listedItems = items.filter(
+      i => i.status === 'active' && Object.values(i.channels || {}).some(c => c && c.status === 'listed')
+    );
+    const listedValue = listedItems.reduce(
+      (sum, i) => sum + (i.pricing?.active_price || i.pricing?.fair_market || 0),
+      0
+    );
+    return {
+      listedCount: listedItems.length,
+      listedValue,
+      limitCad: POSTING_LIMIT_CAD,
+      warningThresholdCad: WARNING_THRESHOLD_CAD,
+      warningActive: listedValue > WARNING_THRESHOLD_CAD,
+      limitReached: listedValue >= POSTING_LIMIT_CAD,
+    };
+  }
+
   /**
    * Backfills persistent unguessable public_token and channel tracking objects
    * on all existing inventory items without overwriting existing tokens.

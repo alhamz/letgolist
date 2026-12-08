@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { ChannelAdvisor } from '../src/analytics/channelAdvisor.js';
 import { AssistedPoster } from '../src/automation/assistedPoster.js';
 import { RotationScheduler } from '../src/analytics/rotationScheduler.js';
+import { InventoryStore } from '../src/model/schema.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 test('ChannelAdvisor ranks local pickup over eBay for heavy Fitness items', () => {
   const advisor = new ChannelAdvisor();
@@ -91,4 +95,35 @@ test('RotationScheduler rotates High->Mid (W1-2), flags Day 14 repost, and Mid->
   assert.equal(day22.phase, 'W4_LOW');
   assert.equal(day22.recommendedPrice, 55);
   assert.equal(day22.repostDue, true);
+});
+
+test('InventoryStore.getListedSummary flags >$500 warning and $600 cap', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lgl-cap-'));
+  try {
+    const store = new InventoryStore({ projectRoot: dir });
+    store.upsertItem({
+      id: 'item-1',
+      title: 'Item 1',
+      status: 'active',
+      pricing: { active_price: 550, currency: 'CAD' },
+    });
+    store.updateChannelState('item-1', 'kijiji', { status: 'listed', url: 'https://kijiji.ca/v-1' });
+    const s1 = store.getListedSummary();
+    assert.equal(s1.listedValue, 550);
+    assert.equal(s1.warningActive, true);
+    assert.equal(s1.limitReached, false);
+
+    store.upsertItem({
+      id: 'item-2',
+      title: 'Item 2',
+      status: 'active',
+      pricing: { active_price: 50, currency: 'CAD' },
+    });
+    store.updateChannelState('item-2', 'facebook', { status: 'listed', url: 'https://fb.com/1' });
+    const s2 = store.getListedSummary();
+    assert.equal(s2.listedValue, 600);
+    assert.equal(s2.limitReached, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

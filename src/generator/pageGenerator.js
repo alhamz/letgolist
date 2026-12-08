@@ -1191,6 +1191,7 @@ export class PageGenerator {
           <button type="button" id="logoutBtn" class="rebuild-btn" style="display:none;">Sign Out</button>
         </div>
       </div>
+      <div id="postingWarningBar" style="display:${listedValue > 500 ? 'block' : 'none'}; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; font-size:0.86rem; color:#fde68a;">&#9888;&#65039; <strong>Admin Posting Limit Warning:</strong> $${listedValue} / $600 CAD currently live across external platforms (threshold: &gt;$500 CAD).</div>
       <div id="publishStatusBar" style="display:none; margin-top:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(15,23,42,0.85); border:1px solid #334155; font-size:0.85rem; color:#cbd5e1;"></div>
     </header>
 
@@ -1457,6 +1458,8 @@ export class PageGenerator {
             if (usersModalBtn && data.authRequired) usersModalBtn.style.display = 'inline-block';
           } else {
             if (rebuildBtn) rebuildBtn.style.display = 'none';
+            const warnBar = document.getElementById('postingWarningBar');
+            if (warnBar) warnBar.style.display = 'none';
             document.querySelectorAll('.sold-btn').forEach(b => { b.style.display = 'none'; });
             // Scope dashboard & totals strictly to the contributor's posted inventory
             document.querySelectorAll('.item-card').forEach(c => {

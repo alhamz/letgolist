@@ -99,6 +99,10 @@ export class AdminServer {
 
   _renderDevicePage(item, user) {
     const advice = this.advisor.recommend(item);
+    const listedSummary = this.store.getListedSummary();
+    const itemPrice = item.pricing?.active_price || item.pricing?.fair_market || 0;
+    const alreadyListed = Object.values(item.channels || {}).some(c => c && c.status === 'listed');
+    const wouldExceedCap = !alreadyListed && (listedSummary.listedValue + itemPrice > listedSummary.limitCad);
     const gallery = (item.media?.gallery || []).filter(
       p => !p.toLowerCase().endsWith('.mov') && !p.toLowerCase().endsWith('.mp4')
     );
@@ -148,6 +152,8 @@ export class AdminServer {
     ${isAdmin ? `
     <div class="card">
       <h2 style="margin:0 0 0.5rem; font-size:1.05rem;">Per-Device Pre-fill &amp; Posting Controls (iMaCore Worker)</h2>
+      ${listedSummary.warningActive ? `<div style="margin-bottom:0.75rem; padding:0.6rem 0.85rem; border-radius:8px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fde68a; font-size:0.86rem;">&#9888;&#65039; <strong>Posting Threshold Warning:</strong> $${listedSummary.listedValue} / $${listedSummary.limitCad} CAD currently live across platforms (warning at &gt;$${listedSummary.warningThresholdCad} CAD).</div>` : ''}
+      ${wouldExceedCap ? `<div style="margin-bottom:0.75rem; padding:0.6rem 0.85rem; border-radius:8px; background:rgba(239,68,68,0.15); border:1px solid #ef4444; color:#fecaca; font-size:0.86rem;">&#128683; <strong>$${listedSummary.limitCad} CAD Cap Reached:</strong> Posting this $${itemPrice} CAD item would exceed the $${listedSummary.limitCad} CAD live posting limit.</div>` : ''}
       <p style="margin:0 0 0.85rem; color:#94a3b8; font-size:0.88rem;">Queues this single item to the connected <code>iMaCore</code> Playwright worker (<code>letgo worker</code>), opens Chromium pre-filled on your Mac, and auto-captures the live URL on Publish.</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
         <button type="button" class="btn prefill-btn" data-channel="kijiji" data-mode="review">Pre-fill on Kijiji</button>
@@ -685,6 +691,23 @@ export class AdminServer {
           this._sendJson(res, 200, { status: 'empty', message: `No pending ${channel} items found.` });
           return;
         }
+        if (mode !== 'draft') {
+          const summary = this.store.getListedSummary();
+          const allItems = this.store.read().items;
+          const addedValue = itemIds.reduce((sum, id) => {
+            const it = allItems.find(x => x.id === id);
+            if (!it) return sum;
+            const alreadyListed = Object.values(it.channels || {}).some(c => c && c.status === 'listed');
+            return alreadyListed ? sum : sum + (it.pricing?.active_price || it.pricing?.fair_market || 0);
+          }, 0);
+          if (summary.listedValue + addedValue > summary.limitCad) {
+            this._sendJson(res, 400, {
+              error: `Absolute posting limit ($${summary.limitCad} CAD) exceeded: currently $${summary.listedValue} CAD listed + $${addedValue} CAD = $${summary.listedValue + addedValue} CAD.`,
+              listedSummary: summary,
+            });
+            return;
+          }
+        }
         const job = this.queue.enqueue({
           itemIds,
           channel,
@@ -720,9 +743,9 @@ export class AdminServer {
         const results = Array.isArray(body.results) ? body.results : [];
         let updatedAny = false;
         for (const r of results) {
-          if (r.itemId && r.channel && (r.status === 'draft_saved' || r.status === 'live')) {
+          if (r.itemId && r.channel && (r.status === 'draft_saved' || r.status === 'listed' || r.status === 'live')) {
             this.store.updateChannelState(r.itemId, r.channel, {
-              status: r.status,
+              status: r.status === 'live' ? 'listed' : r.status,
               ...(r.url ? { url: r.url } : {}),
             });
             updatedAny = true;

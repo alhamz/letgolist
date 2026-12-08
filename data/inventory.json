@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-12-08T23:03:12.763Z",
+  "last_updated": "2026-12-08T23:10:14.738Z",
   "summary": {
     "total_items": 34,
     "active_listings": 28,
@@ -2695,7 +2695,7 @@
         }
       },
       "created_at": "2026-11-10T20:13:34.387Z",
-      "updated_at": "2026-12-08T17:28:50.187Z",
+      "updated_at": "2026-12-08T23:05:54.240Z",
       "related_items": [
         "firewall-dell-tz300w",
         "networking-tp-link-poe-injector"
@@ -2709,10 +2709,10 @@
           "last_synced_at": null
         },
         "kijiji": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
+          "status": "listed",
+          "url": "https://www.kijiji.ca/v-computer-networking/oakville-halton-region/speedy-link-200mbps-powerline-ethernet-adapter-kit-pair-of-2/1747250089",
+          "posted_at": "2026-12-08T23:05:46.810Z",
+          "last_synced_at": "2026-12-08T23:05:54.240Z"
         },
         "ebay": {
           "status": "not_listed",

@@ -506,3 +506,14 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Added channel selector (`Kijiji (Pre-fill 3)`, `Facebook (Draft 3)`, `eBay (Pre-fill 3)`) + **Run Publish 3** button.
   - Updated `postBatch` so `mode: 'review'` opens each item in its own tab and keeps Chromium open for interactive review & posting.
 - **Verification:** `npm test` passed **25/25** tests; `npm run deploy:ct600` exited `0` (`GET /health` -> `200`, `GET /login` -> `200`, `GET /api/items` unauth -> `401`).
+
+---
+
+## 2026-12-08T18:10:00-05:00 — Per-Device Pre-Fill Controls, Kijiji Live Posting & \$600 Cap / \$500 Warning
+
+- **Per-Device Dashboard & Worker Fixes (`src/generator/pageGenerator.js`, `src/server/adminServer.js`, `src/automation/assistedPoster.js`):**
+  - Added `Listed Value` to `admin/index.html` (whole inventory for `admin`, contributor-scoped `My Posted` / `My Listed` for `contributor`), removed `Run Publish 3`, and added `/device/<id>` per-device pre-fill pages.
+  - Fixed `postBatch` in `review` mode to wait for Publish or tab close, fixed Kijiji `Computers -> Computer Accessories` fallback, and fixed `/api/publish-jobs/complete` to accept `listed` status.
+- **\$600 CAD Posting Cap & \$500 CAD Warning (`src/model/schema.js`, `adminServer.js`, `pageGenerator.js`, `bin/letgo.js`):**
+  - Enforced `\$600 CAD` hard cap on live `POST /api/publish-jobs` and surfaced `>\$500 CAD` admin warning banner on `admin/index.html`, `/device/<id>`, and `letgo report`.
+- **Live Listings Verified:** 5 live lots (`fitness-bench` \$95, `fitness-stand` \$150, `fitness-dumbell-barbell` \$65, `fitness-weights` \$260, `networking-powerline-adapter` \$25) = **\$595 / \$600 CAD** (`warningActive: true`).
