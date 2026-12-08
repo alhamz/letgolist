@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "last_updated": "2026-12-08T19:04:58.937Z",
+  "last_updated": "2026-12-08T19:15:04.373Z",
   "summary": {
     "total_items": 34,
     "active_listings": 28,
     "in_use_items": 1,
     "sidelined_items": 0,
     "sold_items": 5,
-    "total_estimated_value": 4580,
+    "total_estimated_value": 4600,
     "circular_ewaste_diverted_kg": 134.8
   },
   "items": [
@@ -3412,7 +3412,7 @@
         "fast_liquidation": 55,
         "fair_market": 75,
         "optimistic_anchor": 95,
-        "active_price": 75
+        "active_price": 95
       },
       "circular_metrics": {
         "estimated_weight_kg": 1,
@@ -3462,16 +3462,16 @@
       "public_token": "nCQ6D3E3H2ES",
       "channels": {
         "facebook": {
-          "status": "draft_saved",
-          "url": "https://www.facebook.com/marketplace/you/selling",
-          "posted_at": null,
-          "last_synced_at": "2026-12-08T18:48:53.220Z"
+          "status": "listed",
+          "url": "https://www.facebook.com/marketplace/item/30269003132786974",
+          "posted_at": "2026-12-08T19:12:27.485Z",
+          "last_synced_at": "2026-12-08T19:12:27.485Z"
         },
         "kijiji": {
-          "status": "not_listed",
-          "url": null,
-          "posted_at": null,
-          "last_synced_at": null
+          "status": "listed",
+          "url": "https://www.kijiji.ca/v-exercise-equipment/oakville-halton-region/magicfit-adjustable-incline-decline-weight-bench-with-leg-roller/1747240539",
+          "posted_at": "2026-12-08T19:08:49.148Z",
+          "last_synced_at": "2026-12-08T19:12:27.481Z"
         },
         "ebay": {
           "status": "not_listed",
@@ -3482,7 +3482,7 @@
         }
       },
       "created_at": "2026-12-08T17:28:50.167Z",
-      "updated_at": "2026-12-08T18:48:53.220Z"
+      "updated_at": "2026-12-08T19:12:27.489Z"
     },
     {
       "id": "fitness-dumbell-barbell",

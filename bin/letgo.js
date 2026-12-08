@@ -20,6 +20,7 @@ import { SyndicationExporter } from '../src/syndication/exporter.js';
 import { AssistedPoster } from '../src/automation/assistedPoster.js';
 import { AdminServer } from '../src/server/adminServer.js';
 import { ChannelAdvisor } from '../src/analytics/channelAdvisor.js';
+import { RotationScheduler } from '../src/analytics/rotationScheduler.js';
 
 const VERSION = '1.0.0';
 
@@ -48,6 +49,7 @@ COMMANDS:
   post <id>              Launch Playwright assisted form-fill for --channel=facebook|kijiji|ebay [--draft]
   post-all               Batch-stage all active unlisted items for --channel=facebook|kijiji|ebay [--draft] [--limit=N]
   advise [id]            Show local Milton/GTA channel & exposure recommendations (from community & market data)
+  rotate [--apply]       Check 4-week price rotation (High->Mid->Low) and Day-14 fresh-repost schedule
   sold <id>              Mark item sold, re-render public page, and flag other channels for delisting
   pii-audit              Run piiScrub audit over all inventory records to ensure zero PII leakage
   pii-feedback submit    Submit upstream product feedback / edge case report to piiScrub
@@ -661,6 +663,40 @@ function handleAdvise(args) {
   console.log('');
 }
 
+function handleRotate(args) {
+  const store = new InventoryStore();
+  const scheduler = new RotationScheduler();
+  const apply = args.includes('--apply');
+  const repostedIds = args
+    .filter(a => a.startsWith('--reposted='))
+    .map(a => a.slice('--reposted='.length).trim())
+    .filter(Boolean);
+
+  if (apply || repostedIds.length > 0) {
+    const res = scheduler.applyUpdates(store, { repostedIds });
+    console.log(`\n=== Rotation Updates Applied ===`);
+    console.log(`Price steps applied: ${res.updatedPrices.length}`);
+    for (const p of res.updatedPrices) {
+      console.log(`  • ${p.id}: $${p.from} -> $${p.to} CAD (${p.phase})`);
+    }
+    if (res.markedReposted.length > 0) {
+      console.log(`Marked freshly reposted: ${res.markedReposted.join(', ')}`);
+    }
+  }
+
+  const statuses = scheduler.evaluateAll(store.read().items);
+  console.log(`\n=== 4-Week Price & Fresh-Repost Schedule (${statuses.length} live listed item(s)) ===\n`);
+  for (const s of statuses) {
+    const flags = [];
+    if (s.priceActionDue) flags.push(`PRICE DUE: $${s.currentPrice} -> $${s.recommendedPrice}`);
+    if (s.repostDue) flags.push('FRESH REPOST DUE (14d+)');
+    const flagStr = flags.length ? ` [${flags.join(' | ')}]` : ' [ON TRACK]';
+    console.log(`  • ${s.id} (Day ${s.daysListed}, ${s.phase}, $${s.currentPrice} CAD)${flagStr}`);
+    console.log(`    Channels: ${s.channelsListed.join(', ')}`);
+  }
+  console.log('');
+}
+
 async function handleAdmin(args) {
   let port = 4173;
   let openBrowser = true;
@@ -741,6 +777,9 @@ async function main() {
       break;
     case 'advise':
       handleAdvise(args.slice(1));
+      break;
+    case 'rotate':
+      handleRotate(args.slice(1));
       break;
     case 'export':
       handleExport(args.slice(1));

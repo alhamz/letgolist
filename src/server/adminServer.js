@@ -13,6 +13,7 @@ import { SyndicationExporter } from '../syndication/exporter.js';
 import { ChannelAdvisor } from '../analytics/channelAdvisor.js';
 import { AssistedPoster } from '../automation/assistedPoster.js';
 import { OneDriveSync } from '../scanner/oneDriveSync.js';
+import { RotationScheduler } from '../analytics/rotationScheduler.js';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -39,6 +40,7 @@ export class AdminServer {
     this.exporter = new SyndicationExporter({ projectRoot: this.projectRoot });
     this.advisor = new ChannelAdvisor();
     this.poster = new AssistedPoster({ projectRoot: this.projectRoot });
+    this.scheduler = new RotationScheduler();
     this.server = null;
   }
 
@@ -216,6 +218,24 @@ export class AdminServer {
         const batch = body.limit ? pending.slice(0, Number(body.limit)) : pending;
         const result = await this.poster.postBatch(batch, channel, { mode });
         this._sendJson(res, 200, result);
+        return;
+      }
+
+      if (req.method === 'GET' && urlPath === '/api/rotate') {
+        const db = this.store.read();
+        this._sendJson(res, 200, { items: this.scheduler.evaluateAll(db.items) });
+        return;
+      }
+
+      if (req.method === 'POST' && urlPath === '/api/rotate') {
+        const body = await this._readJsonBody(req);
+        const result = this.scheduler.applyUpdates(this.store, {
+          repostedIds: Array.isArray(body.repostedIds) ? body.repostedIds : [],
+        });
+        this._sendJson(res, 200, {
+          ...result,
+          items: this.scheduler.evaluateAll(this.store.read().items),
+        });
         return;
       }
 

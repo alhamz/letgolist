@@ -1,7 +1,7 @@
 =======================================================
 ITEM: MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller
 SKU / ID: LGL-OTH-BENCH-927
-PRICE: $75 CAD
+PRICE: $95 CAD
 CONDITION: GOOD
 STATUS: ACTIVE
 PUBLIC SHOWCASE LINK: https://letgolist.pages.dev/l/nCQ6D3E3H2ES.html
@@ -20,7 +20,7 @@ PHOTOS TO ATTACH (8):
 📘 FACEBOOK MARKETPLACE LISTING COPY
 -------------------------------------------------------
 TITLE: MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller
-PRICE: 75
+PRICE: 95
 CATEGORY: Fitness & Sports
 CONDITION: Used - Good
 LOCATION: Milton, ON (L9T area)
@@ -50,7 +50,7 @@ TAGS: Fitness & Sports, MAGICFIT, Adjustable Utility Weight Bench
 🍁 KIJIJI CLASSIFIEDS LISTING COPY
 -------------------------------------------------------
 TITLE: MAGICFIT Adjustable Incline/Decline Weight Bench with Leg Roller - Milton (L9T area)
-PRICE: 75
+PRICE: 95
 LOCATION: Milton, ON (L9T area)
 
 DESCRIPTION:
@@ -76,7 +76,7 @@ KEYWORDS: Fitness & Sports, MAGICFIT, local pickup, shipping available, classifi
 🏷️ EBAY LISTING SUMMARY
 -------------------------------------------------------
 TITLE: MAGICFIT Adjustable Utility Weight Bench MAGICFIT Adjustable Incline/Decl
-BUY IT NOW / STARTING PRICE: $75 CAD
+BUY IT NOW / STARTING PRICE: $95 CAD
 ESTIMATED SHIPPING WEIGHT: 1 kg
 
 DESCRIPTION:
