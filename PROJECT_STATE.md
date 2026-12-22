@@ -1,22 +1,24 @@
 # Project State: letgolist (Circular Asset Management & Regional Intelligence)
 
-> **Canonical Host:** `iMaCore` (macOS; migrated from `opsCore` `10.23.40.3/24`)  
-> **Workspace Path:** `/Users/alhamz/Projects/letgolist`  
+> **Canonical Host:** `mervCore` (`CT 700` / `merv`, `10.23.45.150` on `SERV_VLAN`, Ubuntu 24.04; Proxmox host `mervcore.AlHaLaN`; migrated from retired macOS `iMaCore` `10.23.40.4`)  
+> **Workspace Path:** `/home/alhamz/mervCore/letgolist`  
+> **Department Identity (`sd.AlHaLaN v2.4.2`):** `mervCore` (`sd-ticket --worker letgolist`)  
 > **Git Remote:** `git@github.com:alhamz/letgolist.git` (`origin/master` synced)  
-> **Current Status:** Deployed Live to Cloudflare Pages (`https://letgolist.pages.dev`)  
+> **Current Status:** Deployed Live to Cloudflare Pages (`https://letgolist.pages.dev`) & Internal Operator Portal on `CT 600` (`http://letgo.AlHaLaN`, `10.23.45.140`)  
 > **Production Hostname:** `letgolist.pages.dev` (Cloudflare Pages legacy static workflow)  
-> **Last Updated:** 2026-12-08
+> **Last Updated:** 2026-12-22
 
 ---
 
 ## 1. Network & Ingress Context (Inherited Baseline)
 
-This project strictly adheres to the homelab network topology defined in `/Users/alhamz/Projects/infraEng/NETWORK_CONTEXT.md`:
+This project strictly adheres to the homelab network topology defined by `opsCore` (`infraEng` `NETWORK_CONTEXT.md`):
 
 | Plane / Resource | Target IP / CIDR | Role & Policy |
 | :--- | :--- | :--- |
-| **Local Workstation (`iMaCore` / `opsCore`)** | `10.23.40.3/24` (`opsCore` legacy) | Primary development workstation (`iMaCore`, macOS; `LAN` `10.23.40.0/24`, Gateway `wall` [formerly `fence`] `10.23.40.1`). |
-| **Application Services (`SERV_VLAN`)** | `10.23.45.0/24` | Target plane for deployed backend APIs / containers (`vmbr0`, VLAN Tag `45`). Inbound from LAN permitted; inbound to `MGMT_VLAN` strictly blocked. |
+| **App & Service Dev Host (`mervCore` / `CT 700` `merv`)** | `10.23.45.150/24` (`SERV_VLAN`) | Canonical development container (`CT 700` / `merv`, Ubuntu 24.04) inside upgraded Proxmox host `mervcore.AlHaLaN` (`REQ-20261221-001`, `REQ-20261222-001`). Live services: `mervcore-doorbell.service` (`:8767`), `x11vnc.service` (`:5900`), `xfce4-screensaver.service`, `synergy-wake-watcher.service`. |
+| **Operations Center (`opsCore`)** | `10.23.40.3/24` (`LAN`) | Operations center owning infrastructure & resource allocation (`LAN` `10.23.40.0/24`, Gateway `wall` [formerly `fence`] `10.23.40.1`). |
+| **Application Services (`SERV_VLAN`)** | `10.23.45.0/24` | Target plane for `mervCore` deployed products (`letgolist` `CT 600` `10.23.45.140`, `syncServe` `10.23.45.105`, `mediaCore`, `mediaProxy`, `mediaArr`, `reachCore`, `reachMe`, `earlyDays`). `10.23.45.x` service IPs unchanged. Inbound from LAN permitted; inbound to `MGMT_VLAN` strictly blocked. |
 | **Management Plane (`MGMT_VLAN`)** | `10.23.43.0/24` | Isolated hypervisors, iDRAC, switches, and gateway admin interfaces. Inaccessible from application workloads. |
 | **Ingress Architecture (`alhamaz.me`)** | Cloudflare Pages / Tunnels | Public browsable catalog deployable via Cloudflare Pages or Cloudflare Tunnel (`cloudflared` connector targeting `http://localhost:<port>` inside target container). `SERV_VLAN` IPs (`10.23.45.x`) remain strictly internal to OPNsense (`wall`). |
 | **Prohibited Subnets** | `10.0.0.0/24`, `10.11.12.0/24`, `10.39.64.0/24`, `10.11.13.0/24` | **NEVER BIND OR ROUTE.** |
@@ -84,16 +86,16 @@ Total scanned items: **11 top-level categories**, 34 curated lots:
 
 ---
 
-## 4. Cross-Project Interoperability & Infusion Matrix (`iMaCore` / `opsCore` Ecosystem)
+## 4. Cross-Project Interoperability & Infusion Matrix (`mervCore` Ecosystem)
 
-To ensure any other workspace or autonomous agent on `iMaCore` can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
+To ensure any other workspace or autonomous agent on `mervCore` (`CT 700` / `merv`, `10.23.45.150`) can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
 
 | Target Workspace / Service | Infusion Mechanism | Consumed Artifacts & Interfaces |
 | :--- | :--- | :--- |
-| **`pagesCloudflare`** (`/Users/alhamz/Projects/pagesCloudflare`) | Web Showcase / Subpath Embedding | Reads `data/inventory.json` or consumes compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory` or deploy standalone to Cloudflare Pages. |
-| **`piiScrub`** (`/Users/alhamz/Projects/piiScrub`) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
-| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | Mounts / syncs a Syncthing camera folder from mobile devices directly to `/Users/alhamz/Projects/letgolist/Sales/Intake` for zero-friction intake. |
-| **`backupCore`** (`10.23.43.5`) | Automated GitOps Backup | Targets `/Users/alhamz/Projects/letgolist` under `targets.d/letgolist.sh` to preserve Git commit history, inventory ledger, and media. |
+| **`pagesCloudflare`** (`mervCore` sibling workspace) | Web Showcase / Subpath Embedding | Reads `data/inventory.json` or consumes compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory` or deploy standalone to Cloudflare Pages. |
+| **`piiScrub`** (`mervCore` sibling workspace) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
+| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | Mounts / syncs a Syncthing camera folder from mobile devices directly to `/home/alhamz/mervCore/letgolist/Sales/Intake` for zero-friction intake. |
+| **`backupCore`** (`10.23.43.5`) | Automated GitOps Backup | Targets `/home/alhamz/mervCore/letgolist` under `targets.d/letgolist.sh` to preserve Git commit history, inventory ledger, and media. |
 | **`reachCore` / `reachMe`** (`CT1000` / `CT2000`) | P2P Buyer Messaging & Alerts | Connects to `@reachcore/core` WebSockets for real-time buyer lead notifications and P2P communication switchboard. |
-| **`infraEng`** (`/Users/alhamz/Projects/infraEng`) | Upstream Living Network Baseline | Syncs service registration, tunnel routes (`inventory.alhamaz.me`), and container allocations (`SERV_VLAN`) into `NETWORK_CONTEXT.md`. |
+| **`infraEng`** (`opsCore` infrastructure repo) | Upstream Living Network Baseline | Syncs service registration, tunnel routes (`inventory.alhamaz.me`), and container allocations (`SERV_VLAN`) into `NETWORK_CONTEXT.md`. |
 

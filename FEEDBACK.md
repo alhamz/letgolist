@@ -1,6 +1,6 @@
 # Product Feedback & Anomaly Ledger: letgolist
 
-> **Canonical Host:** `iMaCore` (macOS)
+> **Canonical Host:** `mervCore` (`CT 700` / `merv`, Ubuntu 24.04)
 > **Machine Ledger:** `data/feedback.jsonl`
 > **Last Synchronized:** 2026-12-03T23:12:14.427Z
 

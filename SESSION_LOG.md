@@ -1,6 +1,8 @@
 # Session Log: letgolist
 
 > **Path Mapping Note (2026-11-24 `opsCore` migration):** Historical entries below were logged on `theCore` (Windows 11) and reference `C:\Users\alihm\Projects\*` and `C:\Users\alihm\.gemini\*`. On `opsCore` (Ubuntu 26.04.1 LTS), those paths map to `/home/alhamz/Projects/*` and `/home/alhamz/.gemini/*`.
+>
+> **Path Mapping Note (2026-12-22 `mervCore` migration):** Historical entries logged on `iMaCore` (retired macOS host `10.23.40.4`) reference `/Users/alhamz/Projects/*` or `/Users/alhamz/iMaCore/*`. On `mervCore` (`CT 700` / `merv`, `10.23.45.150` on `SERV_VLAN`, Ubuntu 24.04), the canonical workspace path is `/home/alhamz/mervCore/letgolist` (the `/home/alhamz/iMaCore` symlink is retired/removed).
 
 All events, architecture decisions, and verification outputs are recorded chronologically in this append-only log.
 
@@ -517,3 +519,13 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **\$600 CAD Posting Cap & \$500 CAD Warning (`src/model/schema.js`, `adminServer.js`, `pageGenerator.js`, `bin/letgo.js`):**
   - Enforced `\$600 CAD` hard cap on live `POST /api/publish-jobs` and surfaced `>\$500 CAD` admin warning banner on `admin/index.html`, `/device/<id>`, and `letgo report`.
 - **Live Listings Verified:** 5 live lots (`fitness-bench` \$95, `fitness-stand` \$150, `fitness-dumbell-barbell` \$65, `fitness-weights` \$260, `networking-powerline-adapter` \$25) = **\$595 / \$600 CAD** (`warningActive: true`).
+
+---
+
+## 2026-12-22T02:41:30Z — `mervCore` (`CT 700`) Migration & Clean History Handshake
+
+- **Context:** App & service development department migrated from retired macOS `iMaCore` (`10.23.40.4`, `/Users/alhamz/iMaCore/letgolist`) to **`mervCore` (`CT 700` / `merv`, `10.23.45.150` on `SERV_VLAN`, Ubuntu 24.04)** inside Proxmox host `mervcore.AlHaLaN` (`REQ-20261221-001`, `REQ-20261222-001`). Canonical workspace path is `/home/alhamz/mervCore/letgolist`.
+- **Actions Executed:**
+  - Verified Git working tree and file permissions (`git status`, `git diff --summary`, `git ls-files --stage`): zero `100644 => 100755` permission drift detected across tracked files.
+  - Updated `PROJECT_STATE.md`, `SESSION_LOG.md`, `PROJECT_INTERFACE.md`, `project-manifest.json`, and `FEEDBACK.md` to reflect `mervCore` (`CT 700` / `merv`, `10.23.45.150`), `/home/alhamz/mervCore/letgolist`, department boundaries (`opsCore` / `mervCore` / `macroCore`), and `CT 700` live services.
+  - Verified Service Desk department identity via `sd-ticket --worker letgolist whoami`: `actor: "mervCore/letgolist"`, `dept: "mervCore"`, `token_kind: "department"`, `access_level: "L2_SCOPED_PROJECT"`.
