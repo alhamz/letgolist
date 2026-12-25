@@ -564,3 +564,11 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Changed:** In `PROJECT_INTERFACE.md`, the workspace and host header now name `opsDevCore` (`10.23.40.3`), with CT 700 marked retired (`REQ-20261224-002`). The `pagesCloudflare` inventory read path and the feedback inbox path now use `/home/alhamz/opsDevCore/letgolist`. In `project-manifest.json`, `canonical_host` and `canonical_workspace` are updated (still valid JSON). No code reads those fields.
 - **Left as is:** The Syncthing target on `CT300` (`PROJECT_INTERFACE.md:114`) and the `pagesCloudflare` sibling path (`project-manifest.json:23`) still say `/home/alhamz/mervCore/...`. Neither `/home/alhamz/mervCore` nor `/home/alhamz/opsDevCore/pagesCloudflare` exists here, so the right new value can't be confirmed.
 - **Push FAILED (master is 3 ahead of origin):** `~/.ssh/config` pins `github.com` to `reachme_deploy_key`, which GitHub accepts only for `alhamz/reachMe`. With the config bypassed, GitHub refuses both `letgolist_deploy_key` and `id_ed25519` (`Permission denied (publickey)`). No SSH config was changed. The Operator needs to register a key for `alhamz/letgolist` (with write access) or add a host alias.
+
+---
+
+## 2026-12-25T08:30:00-05:00 — Deploy key registered, master in sync with origin [agent: claude]
+
+- The Operator added `letgolist_deploy_key` (`SHA256:gjbyYsTP...zC4`) as a deploy key with write access on `alhamz/letgolist`. `ssh -T` now answers `Hi alhamz/letgolist!`.
+- The push returned `Everything up-to-date`, and `git ls-remote` shows `origin/master` = `ba06e16`, the same as local HEAD. All 4 pending commits are on GitHub.
+- Pushing needs `GIT_SSH_COMMAND="ssh -F /dev/null -i ~/.ssh/letgolist_deploy_key -o IdentitiesOnly=yes"`, because `~/.ssh/config` pins `github.com` to `reachme_deploy_key`.
