@@ -529,3 +529,29 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - Verified Git working tree and file permissions (`git status`, `git diff --summary`, `git ls-files --stage`): zero `100644 => 100755` permission drift detected across tracked files.
   - Updated `PROJECT_STATE.md`, `SESSION_LOG.md`, `PROJECT_INTERFACE.md`, `project-manifest.json`, and `FEEDBACK.md` to reflect `mervCore` (`CT 700` / `merv`, `10.23.45.150`), `/home/alhamz/mervCore/letgolist`, department boundaries (`opsCore` / `mervCore` / `macroCore`), and `CT 700` live services.
   - Verified Service Desk department identity via `sd-ticket --worker letgolist whoami`: `actor: "mervCore/letgolist"`, `dept: "mervCore"`, `token_kind: "department"`, `access_level: "L2_SCOPED_PROJECT"`.
+
+---
+
+## 2026-12-25T06:58:00-05:00 — Doorbell `REQ-20261225-009` (CT 700 retirement records) [agent: claude]
+
+- **Context:** Hub ticket from `opsDevCore`: `CT 700` (`10.23.45.150`) is retired and purged (`REQ-20261224-002`). The workspace is now `/home/alhamz/opsDevCore/letgolist`. The live portal stays on `CT 600` (`10.23.45.140`, `letgo.AlHaLaN`).
+- **Actions:** Read `PROJECT_STATE.md` and confirmed the stale refs in lines 3-4, 19, 91 and 97-98. Posted a silent ack on the ticket. The unattended run allowed no edits outside `HANDOVER.md` and `SESSION_LOG.md`, so the record update is queued.
+- **Next (needs Operator OK):** Update `PROJECT_STATE.md`, `PROJECT_INTERFACE.md`, `project-manifest.json` and `FEEDBACK.md`, then commit and resolve `REQ-20261225-009`.
+
+---
+
+## 2026-12-25T06:58:09-05:00 — Doorbell `REQ-20261225-008` (same CT 700 fix, from `opsCore`) [agent: claude]
+
+- **Context:** `opsDevCore/opsCore` asks us to correct the `CT 700` lines in `PROJECT_STATE.md` (text only, no service change). This duplicates `REQ-20261225-009`.
+- **Verified:** `infraEng/INVENTORY.md` shows `.140` = letgolist `CT 600` LIVE, and `.150` = `CT 700` RETIRED 2026-12-24 (`REQ-20261224-002`). The stale lines in `PROJECT_STATE.md` are 3, 19 and 91. Lines 7, 21 and 84 (portal) are already correct; line 84 still says `servCore`.
+- **Actions:** Posted a silent comment on `REQ-20261225-008` with the findings. No file edits were allowed in this run.
+- **Next (needs Operator OK):** Make one edit that settles both tickets, then commit and resolve `-008` and `-009`.
+
+---
+
+## 2026-12-25T07:20:00-05:00 — `REQ-20261225-008` done: CT 700 lines corrected in PROJECT_STATE.md [agent: claude]
+
+- **Context:** The Operator asked to do the work under `REQ-20261225-008`. The hub closed `REQ-20261225-009` as a duplicate of it.
+- **Changed (`PROJECT_STATE.md`, text only):** Header host is now `opsDevCore` (`10.23.40.3`), the workspace path is `/home/alhamz/opsDevCore/letgolist`, and the SD identity is `opsDevCore/letgolist`. CT 700 is marked retired (`REQ-20261224-002`). The section 1 dev-host row is rewritten and its CT 700 services are dropped. Section 4 intro now names `opsDevCore`. Line 84 now says `mervCore` instead of `servCore`. Last Updated is 2026-12-25. CT 600 portal lines are unchanged.
+- **Left as is:** The `syncServe` and `backupCore` rows still point at `/home/alhamz/mervCore/letgolist`. They describe what those systems target, which can't be checked from here. `PROJECT_INTERFACE.md`, `project-manifest.json` and `FEEDBACK.md` are outside this ticket.
+- **Verify:** After the edit, grep for `CT 700` in `PROJECT_STATE.md` finds only the two retirement notes.

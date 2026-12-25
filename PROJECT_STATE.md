@@ -1,12 +1,12 @@
 # Project State: letgolist (Circular Asset Management & Regional Intelligence)
 
-> **Canonical Host:** `mervCore` (`CT 700` / `merv`, `10.23.45.150` on `SERV_VLAN`, Ubuntu 24.04; Proxmox host `mervcore.AlHaLaN`; migrated from retired macOS `iMaCore` `10.23.40.4`)  
-> **Workspace Path:** `/home/alhamz/mervCore/letgolist`  
-> **Department Identity (`sd.AlHaLaN v2.4.2`):** `mervCore` (`sd-ticket --worker letgolist`)  
+> **Canonical Host:** `opsDevCore` (`10.23.40.3` on `LAN`). The former dev container `CT 700` (`merv`, `10.23.45.150`) is retired and purged (2026-12-24, `REQ-20261224-002`); before it, retired macOS `iMaCore` (`10.23.40.4`)  
+> **Workspace Path:** `/home/alhamz/opsDevCore/letgolist`  
+> **Department Identity (`sd.AlHaLaN`):** `opsDevCore/letgolist`  
 > **Git Remote:** `git@github.com:alhamz/letgolist.git` (`origin/master` synced)  
 > **Current Status:** Deployed Live to Cloudflare Pages (`https://letgolist.pages.dev`) & Internal Operator Portal on `CT 600` (`http://letgo.AlHaLaN`, `10.23.45.140`)  
 > **Production Hostname:** `letgolist.pages.dev` (Cloudflare Pages legacy static workflow)  
-> **Last Updated:** 2026-12-22
+> **Last Updated:** 2026-12-25
 
 ---
 
@@ -16,7 +16,7 @@ This project strictly adheres to the homelab network topology defined by `opsCor
 
 | Plane / Resource | Target IP / CIDR | Role & Policy |
 | :--- | :--- | :--- |
-| **App & Service Dev Host (`mervCore` / `CT 700` `merv`)** | `10.23.45.150/24` (`SERV_VLAN`) | Canonical development container (`CT 700` / `merv`, Ubuntu 24.04) inside upgraded Proxmox host `mervcore.AlHaLaN` (`REQ-20261221-001`, `REQ-20261222-001`). Live services: `mervcore-doorbell.service` (`:8767`), `x11vnc.service` (`:5900`), `xfce4-screensaver.service`, `synergy-wake-watcher.service`. |
+| **Dev Host (`opsDevCore`)** | `10.23.40.3/24` (`LAN`) | Development workspace `/home/alhamz/opsDevCore/letgolist`. The former dev container `CT 700` (`merv`, `10.23.45.150`) is retired and purged (2026-12-24, `REQ-20261224-002`). The live portal stays on `CT 600` (`10.23.45.140`) on `mervCore`. |
 | **Operations Center (`opsCore`)** | `10.23.40.3/24` (`LAN`) | Operations center owning infrastructure & resource allocation (`LAN` `10.23.40.0/24`, Gateway `wall` [formerly `fence`] `10.23.40.1`). |
 | **Application Services (`SERV_VLAN`)** | `10.23.45.0/24` | Target plane for `mervCore` deployed products (`letgolist` `CT 600` `10.23.45.140`, `syncServe` `10.23.45.105`, `mediaCore`, `mediaProxy`, `mediaArr`, `reachCore`, `reachMe`, `earlyDays`). `10.23.45.x` service IPs unchanged. Inbound from LAN permitted; inbound to `MGMT_VLAN` strictly blocked. |
 | **Management Plane (`MGMT_VLAN`)** | `10.23.43.0/24` | Isolated hypervisors, iDRAC, switches, and gateway admin interfaces. Inaccessible from application workloads. |
@@ -81,14 +81,14 @@ Total scanned items: **11 top-level categories**, 34 curated lots:
   - Installed Playwright + Chromium; added FB Marketplace `--draft` auto-save + macOS notifications, Kijiji 2-step + eBay pre-fill, auto-URL capture, and `post-all` batch staging (`src/automation/assistedPoster.js`).
   - Added `OneDriveSync` (`src/scanner/oneDriveSync.js`, `letgo sync [--dry-run]`) and `RotationScheduler` (`src/analytics/rotationScheduler.js`, `letgo rotate [--apply]`, 4-week High->Mid->Low + Day-14 fresh repost).
   - Added `letgo report` simplified status reporter and `SdClient` (`src/core/sdClient.js`, `letgo sd`) for `http://sd.AlHaLaN`.
-  - Deployed `adminServer.js` + `admin/index.html` to `CT 600` (`10.23.45.140` on `servCore`) via `REQ-20261208-004` (`http://letgo.AlHaLaN`, `nginx :80 -> 127.0.0.1:4173`, `letgolist.service` ~52.5 MB RAM, `npm run deploy:ct600`).
+  - Deployed `adminServer.js` + `admin/index.html` to `CT 600` (`10.23.45.140` on `mervCore`) via `REQ-20261208-004` (`http://letgo.AlHaLaN`, `nginx :80 -> 127.0.0.1:4173`, `letgolist.service` ~52.5 MB RAM, `npm run deploy:ct600`).
 - [ ] **Milestone 6: Multi-User Upload Portal, Central Homelab ID (`REQ-20261208-005`) & Warehouse Expansion** (Web upload UI on `http://letgo.AlHaLaN`, Admin + invited contributors via `infraEng` central `.AlHaLaN` SSO/IdP, barcode/QR labels, batch status transitions).
 
 ---
 
 ## 4. Cross-Project Interoperability & Infusion Matrix (`mervCore` Ecosystem)
 
-To ensure any other workspace or autonomous agent on `mervCore` (`CT 700` / `merv`, `10.23.45.150`) can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
+To ensure any other workspace or autonomous agent on `opsDevCore` (`10.23.40.3`) can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
 
 | Target Workspace / Service | Infusion Mechanism | Consumed Artifacts & Interfaces |
 | :--- | :--- | :--- |
