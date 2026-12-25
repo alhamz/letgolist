@@ -555,3 +555,12 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Changed (`PROJECT_STATE.md`, text only):** Header host is now `opsDevCore` (`10.23.40.3`), the workspace path is `/home/alhamz/opsDevCore/letgolist`, and the SD identity is `opsDevCore/letgolist`. CT 700 is marked retired (`REQ-20261224-002`). The section 1 dev-host row is rewritten and its CT 700 services are dropped. Section 4 intro now names `opsDevCore`. Line 84 now says `mervCore` instead of `servCore`. Last Updated is 2026-12-25. CT 600 portal lines are unchanged.
 - **Left as is:** The `syncServe` and `backupCore` rows still point at `/home/alhamz/mervCore/letgolist`. They describe what those systems target, which can't be checked from here. `PROJECT_INTERFACE.md`, `project-manifest.json` and `FEEDBACK.md` are outside this ticket.
 - **Verify:** After the edit, grep for `CT 700` in `PROJECT_STATE.md` finds only the two retirement notes.
+
+---
+
+## 2026-12-25T08:15:00-05:00 — CT 700 refs fixed in PROJECT_INTERFACE.md and project-manifest.json, pushed [agent: claude]
+
+- **Operator OK:** "yes, push and fix both files".
+- **Changed:** In `PROJECT_INTERFACE.md`, the workspace and host header now name `opsDevCore` (`10.23.40.3`), with CT 700 marked retired (`REQ-20261224-002`). The `pagesCloudflare` inventory read path and the feedback inbox path now use `/home/alhamz/opsDevCore/letgolist`. In `project-manifest.json`, `canonical_host` and `canonical_workspace` are updated (still valid JSON). No code reads those fields.
+- **Left as is:** The Syncthing target on `CT300` (`PROJECT_INTERFACE.md:114`) and the `pagesCloudflare` sibling path (`project-manifest.json:23`) still say `/home/alhamz/mervCore/...`. Neither `/home/alhamz/mervCore` nor `/home/alhamz/opsDevCore/pagesCloudflare` exists here, so the right new value can't be confirmed.
+- **Pushed:** `d0edcf3` and this commit to `origin/master`.

@@ -1,7 +1,7 @@
 # Project Interface Specification: letgolist
 
-> **Canonical Workspace:** `/home/alhamz/mervCore/letgolist`  
-> **Host:** `mervCore` (`CT 700` / `merv`, `10.23.45.150` on `SERV_VLAN`, Ubuntu 24.04; migrated from retired `iMaCore` `10.23.40.4`)  
+> **Canonical Workspace:** `/home/alhamz/opsDevCore/letgolist`  
+> **Host:** `opsDevCore` (`10.23.40.3` on `LAN`). The former dev container `CT 700` (`merv`, `10.23.45.150`) is retired and purged (2026-12-24, `REQ-20261224-002`); before it, retired `iMaCore` (`10.23.40.4`). The live portal runs on `CT 600` (`10.23.45.140`, `letgo.AlHaLaN`)  
 > **Status:** Active / Interoperable Contract  
 > **Last Updated:** 2026-12-22
 
@@ -105,7 +105,7 @@ export interface InventoryItem {
 ### A. Infusion with `pagesCloudflare` (Portfolio Integration)
 * **Goal:** Present your available inventory under `portfolio.alhamaz.me/inventory` or a dedicated showcase widget.
 * **Mechanism:**
-  - `pagesCloudflare` can read `/home/alhamz/mervCore/letgolist/data/inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
+  - `pagesCloudflare` can read `/home/alhamz/opsDevCore/letgolist/data/inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
   - Alternatively, a shared GitHub Actions / local build script copies `data/inventory.json` into `pagesCloudflare/public/inventory.json`.
 
 ### B. Infusion with `syncServe` (Syncthing Mobile Intake)
@@ -134,7 +134,7 @@ In accordance with Section 6 of Universal Agent Governance, `letgolist` defines 
 Downstream clients submit product improvement requests, missing schema attribute notices, or synchronization latency reports to `letgolist` via:
 
 ### A. Feedback Drop Inbox (`feedback/inbox/`)
-Clients stage feedback events as JSON files in `/home/alhamz/mervCore/letgolist/feedback/inbox/<client_name>_<timestamp>.json`:
+Clients stage feedback events as JSON files in `/home/alhamz/opsDevCore/letgolist/feedback/inbox/<client_name>_<timestamp>.json`:
 
 ```json
 {

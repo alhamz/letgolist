@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "project_name": "letgolist",
-  "canonical_host": "mervCore (CT 700 / merv, 10.23.45.150, Ubuntu 24.04)",
-  "canonical_workspace": "/home/alhamz/mervCore/letgolist",
+  "canonical_host": "opsDevCore (10.23.40.3); CT 700 (merv, 10.23.45.150) retired 2026-12-24, REQ-20261224-002",
+  "canonical_workspace": "/home/alhamz/opsDevCore/letgolist",
   "version": "1.0.0",
   "description": "Circular Asset Liquidation, Personal Inventory Sidelining, and Regional Market Intelligence",
   "state_document": "PROJECT_STATE.md",
