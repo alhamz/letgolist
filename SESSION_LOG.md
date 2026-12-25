@@ -572,3 +572,11 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - The Operator added `letgolist_deploy_key` (`SHA256:gjbyYsTP...zC4`) as a deploy key with write access on `alhamz/letgolist`. `ssh -T` now answers `Hi alhamz/letgolist!`.
 - The push returned `Everything up-to-date`, and `git ls-remote` shows `origin/master` = `ba06e16`, the same as local HEAD. All 4 pending commits are on GitHub.
 - Pushing needs `GIT_SSH_COMMAND="ssh -F /dev/null -i ~/.ssh/letgolist_deploy_key -o IdentitiesOnly=yes"`, because `~/.ssh/config` pins `github.com` to `reachme_deploy_key`.
+
+---
+
+## 2026-12-25T11:30:00-05:00 — GitHub SSH alias for letgolist [agent: claude]
+
+- **Operator OK:** "yes" to adding a host alias and repointing `origin`.
+- **Changed:** Added `Host github-letgolist` to `~/.ssh/config` (github.com, `User git`, `letgolist_deploy_key`, `IdentitiesOnly yes`). The old file is backed up at `~/.ssh/config.bak-20261225`. `origin` is now `git@github-letgolist:alhamz/letgolist.git`. Removed the repo-local `core.sshCommand` (`ssh -F none -i ~/.ssh/letgolist_deploy_key ...`), which ignored `~/.ssh/config` and so hid the alias.
+- **Verify:** `git fetch origin` works, `git push --dry-run origin master` says `Everything up-to-date`, and `ssh -T git@github-letgolist` answers `Hi alhamz/letgolist!`. The `github.com` block (reachMe key) is unchanged.
