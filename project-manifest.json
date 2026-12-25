@@ -19,19 +19,22 @@
     "provider_feedback_outbox": "feedback/outbox"
   },
   "integration_targets": {
-    "pagesCloudflare": {
-      "path": "/home/alhamz/mervCore/pagesCloudflare",
+    "portfolio": {
+      "path": "/home/alhamz/opsDevCore/portfolio",
       "method": "static_json_ingest",
-      "endpoint": "portfolio.alhamaz.me"
+      "endpoint": "portfolio.alhamaz.me",
+      "status": "planned"
     },
     "syncServe": {
       "host": "10.23.45.105",
       "role": "syncthing_camera_intake",
-      "target_folder": "Sales/Intake"
+      "target_folder": "Sales/Intake",
+      "status": "planned"
     },
     "backupCore": {
-      "host": "10.23.43.2",
-      "role": "automated_git_and_data_backup"
+      "host": "10.23.43.5",
+      "role": "automated_git_and_data_backup",
+      "status": "planned"
     },
     "reachMe": {
       "host": "10.23.45.115",

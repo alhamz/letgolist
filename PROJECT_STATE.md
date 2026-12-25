@@ -86,16 +86,16 @@ Total scanned items: **11 top-level categories**, 34 curated lots:
 
 ---
 
-## 4. Cross-Project Interoperability & Infusion Matrix (`mervCore` Ecosystem)
+## 4. Cross-Project Interoperability & Infusion Matrix (`opsDevCore` Ecosystem)
 
 To ensure any other workspace or autonomous agent on `opsDevCore` (`10.23.40.3`) can read, integrate with, or syndicate this project's state, the following interface contracts are established (detailed in [`PROJECT_INTERFACE.md`](./PROJECT_INTERFACE.md) and [`project-manifest.json`](./project-manifest.json)):
 
 | Target Workspace / Service | Infusion Mechanism | Consumed Artifacts & Interfaces |
 | :--- | :--- | :--- |
-| **`pagesCloudflare`** (`mervCore` sibling workspace) | Web Showcase / Subpath Embedding | Reads `data/inventory.json` or consumes compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory` or deploy standalone to Cloudflare Pages. |
-| **`piiScrub`** (`mervCore` sibling workspace) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
-| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | Mounts / syncs a Syncthing camera folder from mobile devices directly to `/home/alhamz/mervCore/letgolist/Sales/Intake` for zero-friction intake. |
-| **`backupCore`** (`10.23.43.5`) | Automated GitOps Backup | Targets `/home/alhamz/mervCore/letgolist` under `targets.d/letgolist.sh` to preserve Git commit history, inventory ledger, and media. |
+| **`portfolio`** (`/home/alhamz/opsDevCore/portfolio`; formerly listed as `pagesCloudflare`) | Web Showcase / Subpath Embedding | **Planned, not live.** Would read `data/inventory.json` or consume the compiled static catalog bundle in `dist/` to embed live inventory under `portfolio.alhamaz.me/inventory`. |
+| **`piiScrub`** (`/home/alhamz/opsDevCore/piiScrub`) | Upstream Security Blackbox | Standalone CLI (`bin/pii-scrub.js`) invoked to scrub/tokenize PII and hardware identifiers; `letgolist` stages client feedback in `feedback/outbox/piiScrub_feedback.jsonl`. |
+| **`syncServe`** (`CT300`, `10.23.45.105`) | Mobile Intake Automation | **Planned, not live** (no letgolist Syncthing folder on `CT300`, checked 2026-12-25, `REQ-20261225-019`). Would sync a Syncthing camera folder from mobile devices to `/home/alhamz/opsDevCore/letgolist/Sales/Intake`. |
+| **`backupCore`** (`10.23.43.5`, `CT 200` on `inferCore`) | Automated GitOps Backup | **Planned, not live** (no letgolist target on `backupCore`, checked 2026-12-25, `REQ-20261225-019`). Would back up `/home/alhamz/opsDevCore/letgolist` via `targets.d/letgolist.sh` (Git history, inventory ledger, media). |
 | **`reachCore` / `reachMe`** (`CT1000` / `CT2000`) | P2P Buyer Messaging & Alerts | Connects to `@reachcore/core` WebSockets for real-time buyer lead notifications and P2P communication switchboard. |
 | **`infraEng`** (`opsCore` infrastructure repo) | Upstream Living Network Baseline | Syncs service registration, tunnel routes (`inventory.alhamaz.me`), and container allocations (`SERV_VLAN`) into `NETWORK_CONTEXT.md`. |
 

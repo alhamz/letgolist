@@ -5,7 +5,7 @@
 > **Status:** Active / Interoperable Contract  
 > **Last Updated:** 2026-12-22
 
-This specification defines the machine-readable file paths, data schemas, and integration points so that **any other project on `mervCore`** (e.g. `pagesCloudflare`, `reachMe`, `reachCore`, `syncServe`, `backupCore`, plus `opsCore`'s `infraEng`) can read and infuse with this project's state without ambiguity.
+This specification defines the machine-readable file paths, data schemas, and integration points so that **any other project on `opsDevCore`** (e.g. `portfolio`, `reachMe`, `reachCore`, `syncServe`, `backupCore`, plus `opsCore`'s `infraEng`) can read and infuse with this project's state without ambiguity.
 
 ---
 
@@ -102,19 +102,22 @@ export interface InventoryItem {
 
 ## 3. Integration Recipes for Neighboring Projects
 
-### A. Infusion with `pagesCloudflare` (Portfolio Integration)
+### A. Infusion with `portfolio` (Portfolio Integration)
+* **Status:** Planned, not live. `portfolio` (`/home/alhamz/opsDevCore/portfolio`) owns `portfolio.alhamaz.me`; it was formerly listed here as `pagesCloudflare`, which does not exist.
 * **Goal:** Present your available inventory under `portfolio.alhamaz.me/inventory` or a dedicated showcase widget.
 * **Mechanism:**
-  - `pagesCloudflare` can read `/home/alhamz/opsDevCore/letgolist/data/inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
-  - Alternatively, a shared GitHub Actions / local build script copies `data/inventory.json` into `pagesCloudflare/public/inventory.json`.
+  - `portfolio` can read `/home/alhamz/opsDevCore/letgolist/data/inventory.json` during build time, or dynamically import the pre-rendered web catalog from `dist/`.
+  - Alternatively, a shared GitHub Actions / local build script copies `data/inventory.json` into `portfolio/public/inventory.json`.
 
 ### B. Infusion with `syncServe` (Syncthing Mobile Intake)
+* **Status:** Planned, not live (no letgolist Syncthing folder on `CT300`, checked 2026-12-25, `REQ-20261225-019`).
 * **Goal:** Zero-click intake from your smartphone camera.
 * **Mechanism:**
-  - A Syncthing folder mapped on `CT300` (`10.23.45.105`) synchronizes a designated camera folder on your phone directly to `/home/alhamz/mervCore/letgolist/Sales/Intake`.
+  - A Syncthing folder mapped on `CT300` (`10.23.45.105`) synchronizes a designated camera folder on your phone directly to `/home/alhamz/opsDevCore/letgolist/Sales/Intake`.
   - The local `letgolist` agent monitors this directory for new files.
 
-### C. Infusion with `backupCore` (`CT200`)
+### C. Infusion with `backupCore` (`10.23.43.5`, `CT 200` on `inferCore`)
+* **Status:** Planned, not live (no letgolist target on `backupCore`, checked 2026-12-25, `REQ-20261225-019`).
 * **Goal:** Automated backup and off-site synchronization of inventory records and media.
 * **Mechanism:**
   - Defined in `backupCore`'s `targets.d/letgolist.sh`:
