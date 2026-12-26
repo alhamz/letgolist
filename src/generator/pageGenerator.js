@@ -1556,7 +1556,7 @@ export class PageGenerator {
         const itemsText = (latest.item_ids || []).join(', ');
         let detail = 'Latest Publish Job ' + latest.id + ' [' + latest.channel + '/' + latest.mode + ']: ' + latest.status.toUpperCase() + ' (' + itemsText + ')';
         if (latest.status === 'queued') {
-          detail += ' — waiting for iMaCore worker (node bin/letgo.js worker)';
+          detail += ' — waiting for Playwright worker (node bin/letgo.js worker)';
         } else if (latest.results && latest.results.length > 0) {
           detail += ' — ' + latest.results.map(r => r.itemId + ': ' + r.status + (r.url ? ' (' + r.url + ')' : '')).join(' | ');
         }

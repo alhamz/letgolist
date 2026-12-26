@@ -37,13 +37,13 @@
 
 ## 4. How External Consumers Submit Feedback
 
-Downstream consumers (e.g. `pagesCloudflare`, `reachMe`, warehouse management clients, or operator scripts) submit feedback via CLI:
+Downstream consumers (e.g. `portfolio`, `reachMe`, warehouse management clients, or operator scripts) submit feedback via CLI:
 
 ```bash
 node bin/letgo.js feedback submit \
   --category=schema_gap \
   --sample="Missing battery health field on iPad" \
   --expected="Add battery_cycle_count and max_capacity_pct" \
-  --reporter="client:pagesCloudflare" \
+  --reporter="client:portfolio" \
   --severity=medium
 ```

@@ -112,7 +112,7 @@ So that I can measure the economic value preserved and the physical weight diver
 
 ### Story 4.2: Sovereign Feedback Loop & Upstream Telemetry
 As a developer running `letgolist` alongside other projects on `theCore`,  
-I want automated telemetry channels to report edge cases to `piiScrub` and receive improvement feedback from `pagesCloudflare`,  
+I want automated telemetry channels to report edge cases to `piiScrub` and receive improvement feedback from `portfolio`,  
 So that each autonomous project continuously improves its own capabilities without cross-workspace code mutation.
 
 * **Scenario: Staging a false-positive report for `piiScrub`**
@@ -121,8 +121,8 @@ So that each autonomous project continuously improves its own capabilities witho
   - **Then** a structured feedback event is written to `feedback/piiScrub_feedback.jsonl`,
   - **And** the telemetry is available for `piiScrub` to ingest according to its own client feedback protocol.
 
-* **Scenario: Ingesting consumer feedback from `pagesCloudflare`**
-  - **Given** the web catalog consumer `pagesCloudflare` requires an additional image aspect ratio in `data/inventory.json`,
-  - **When** `pagesCloudflare` submits a request to `letgolist`'s feedback inbox,
+* **Scenario: Ingesting consumer feedback from `portfolio`**
+  - **Given** the web catalog consumer `portfolio` requires an additional image aspect ratio in `data/inventory.json`,
+  - **When** `portfolio` submits a request to `letgolist`'s feedback inbox,
   - **Then** `letgolist` logs the request in its product backlog for the next schema iteration.
 

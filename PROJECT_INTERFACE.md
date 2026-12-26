@@ -15,8 +15,8 @@ This specification defines the machine-readable file paths, data schemas, and in
 | :--- | :--- | :--- | :--- |
 | **Project State** | `PROJECT_STATE.md` | Markdown | Read by any agent performing cross-project drift checks or multi-repo synchronization. |
 | **Project Manifest** | `project-manifest.json` | JSON | Machine-readable metadata: version, repository state, export paths, and integration hooks. |
-| **Inventory Ledger** | `data/inventory.json` | JSON | Authoritative single-source-of-truth inventory data (items, specs, sidelining location, price, status). Read directly by web frontends (e.g., `pagesCloudflare`). |
-| **Regional Comps Store** | `data/regional_comps.json` | JSON | Historical secondary market prices, observed sales, and circular recovery metrics. |
+| **Inventory Ledger** | `data/inventory.json` | JSON | Authoritative single-source-of-truth inventory data (items, specs, sidelining location, price, status). Read directly by web frontends (e.g., `portfolio`). |
+| **Regional Comps Store** | `data/regional_comps.json` | JSON | *(Planned, not yet created)* Historical secondary market prices, observed sales, and circular recovery metrics. |
 | **Compiled Web Catalog** | `dist/` | Static Web Assets | Pre-rendered HTML/CSS/JS showroom artifacts for standalone deployment or subpath routing. |
 | **Media Repository** | `Sales/` | File Hierarchy | Categorized asset media, product photos, and condition documentation. |
 
@@ -121,7 +121,7 @@ export interface InventoryItem {
 * **Goal:** Automated backup and off-site synchronization of inventory records and media.
 * **Mechanism:**
   - Defined in `backupCore`'s `targets.d/letgolist.sh`:
-    - Backs up Git bundle, `data/inventory.json`, and `data/regional_comps.json`.
+    - Backs up Git bundle, `data/inventory.json`, and `data/regional_comps.json` (when created).
 
 ### D. Infusion with `reachCore` / `reachMe` (`CT1000` / `CT2000`)
 * **Goal:** Real-time buyer notifications and communication switchboard.
@@ -132,7 +132,7 @@ export interface InventoryItem {
 
 ## 4. `letgolist` Sovereign Client Feedback Protocol
 
-In accordance with Section 6 of Universal Agent Governance, `letgolist` defines its own public feedback intake contract for downstream consumers (e.g. `pagesCloudflare`, `reachMe`, external WMS systems).
+In accordance with Section 6 of Universal Agent Governance, `letgolist` defines its own public feedback intake contract for downstream consumers (e.g. `portfolio`, `reachMe`, external WMS systems).
 
 Downstream clients submit product improvement requests, missing schema attribute notices, or synchronization latency reports to `letgolist` via:
 
@@ -142,7 +142,7 @@ Clients stage feedback events as JSON files in `/home/alhamz/opsDevCore/letgolis
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "client_project": "pagesCloudflare",
+  "client_project": "portfolio",
   "client_version": "1.2.0",
   "timestamp": "2026-11-10T14:30:00.000Z",
   "feedback_category": "schema_enhancement | rendering_issue | sync_latency | bug_report",

@@ -1,8 +1,8 @@
 /**
  * letgolist - Publish Job Queue (data/publish_jobs.json)
  * Bridges the always-on CT 600 web portal (http://letgo.AlHaLaN) with the
- * iMaCore Playwright Chromium worker so clicking "Auto-Publish 3 Items"
- * on the website executes browser automation on iMaCore and syncs URLs back.
+ * local Playwright Chromium worker so clicking "Auto-Publish 3 Items"
+ * on the website executes browser automation locally and syncs URLs back.
  */
 
 import { randomBytes } from 'node:crypto';

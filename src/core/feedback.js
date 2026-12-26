@@ -1,6 +1,6 @@
 /**
  * letgolist - Product Feedback & Anomaly Ledger Engine
- * Handles structured consumer feedback from downstream clients (pagesCloudflare, reachMe, WMS)
+ * Handles structured consumer feedback from downstream clients (portfolio, reachMe, WMS)
  * with dual persistence: data/feedback.jsonl (machine-readable) and FEEDBACK.md (dashboard).
  */
 
@@ -188,8 +188,8 @@ export class FeedbackManager {
     }
 
     md += `---\n\n## 4. How External Consumers Submit Feedback\n\n`;
-    md += `Downstream consumers (e.g. \`pagesCloudflare\`, \`reachMe\`, warehouse management clients, or operator scripts) submit feedback via CLI:\n\n`;
-    md += `\`\`\`bash\nnode bin/letgo.js feedback submit \\\n  --category=schema_gap \\\n  --sample="Missing battery health field on iPad" \\\n  --expected="Add battery_cycle_count and max_capacity_pct" \\\n  --reporter="client:pagesCloudflare" \\\n  --severity=medium\n\`\`\`\n`;
+    md += `Downstream consumers (e.g. \`portfolio\`, \`reachMe\`, warehouse management clients, or operator scripts) submit feedback via CLI:\n\n`;
+    md += `\`\`\`bash\nnode bin/letgo.js feedback submit \\\n  --category=schema_gap \\\n  --sample="Missing battery health field on iPad" \\\n  --expected="Add battery_cycle_count and max_capacity_pct" \\\n  --reporter="client:portfolio" \\\n  --severity=medium\n\`\`\`\n`;
 
     writeFileSync(this.markdownPath, md, 'utf-8');
   }

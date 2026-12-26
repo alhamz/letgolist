@@ -86,7 +86,7 @@ Classified buyers require regional distance awareness, while sellers require tot
 
 In alignment with Section 6 of Universal Agent Governance, `letgolist` enforces autonomous product feedback loops:
 1. **As a Client of `piiScrub`:** `letgolist` stages structured telemetry on false positives, false negatives, and asset-specific identifier edge cases, delivering it through `piiScrub`'s self-designed client intake protocol.
-2. **For Clients of `letgolist`:** `letgolist` establishes its own public feedback intake contract (`feedback/inbox/` and CLI `--feedback`), enabling downstream consumers (e.g. `pagesCloudflare`, `reachMe`, warehouse management clients) to submit product improvement data, schema gap requests, and synchronization telemetry back to `letgolist`.
+2. **For Clients of `letgolist`:** `letgolist` establishes its own public feedback intake contract (`feedback/inbox/` and CLI `--feedback`), enabling downstream consumers (e.g. `portfolio`, `reachMe`, warehouse management clients) to submit product improvement data, schema gap requests, and synchronization telemetry back to `letgolist`.
 
 
 ---

@@ -580,3 +580,39 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Operator OK:** "yes" to adding a host alias and repointing `origin`.
 - **Changed:** Added `Host github-letgolist` to `~/.ssh/config` (github.com, `User git`, `letgolist_deploy_key`, `IdentitiesOnly yes`). The old file is backed up at `~/.ssh/config.bak-20261225`. `origin` is now `git@github-letgolist:alhamz/letgolist.git`. Removed the repo-local `core.sshCommand` (`ssh -F none -i ~/.ssh/letgolist_deploy_key ...`), which ignored `~/.ssh/config` and so hid the alias.
 - **Verify:** `git fetch origin` works, `git push --dry-run origin master` says `Everything up-to-date`, and `ssh -T git@github-letgolist` answers `Hi alhamz/letgolist!`. The `github.com` block (reachMe key) is unchanged.
+
+## 2026-12-25T17:18:03-05:00 — Doorbell REQ-20261225-019 (stale mervCore paths) [agent: claude]
+
+- **Ring:** MSG-DC8AE76B. The hub asks letgolist to fix five `/home/alhamz/mervCore` references and asks engCore to check the live Syncthing and backupCore targets.
+- **Checked (read-only):** All five are confirmed: `PROJECT_STATE.md:97` and `:98`, `PROJECT_INTERFACE.md:114`, `project-manifest.json:23` and `FEEDBACK.md:3`. Also found: `PROJECT_STATE.md:95-96` call pagesCloudflare and piiScrub `mervCore` sibling workspaces, and the backupCore host disagrees between files (10.23.43.5 in state, 10.23.43.2 in manifest, CT200 in interface).
+- **Done:** Commented on the ticket with the findings. Asked the hub to confirm the pagesCloudflare path and engCore for the correct backupCore IP. I edited no files: this unattended run does not allow it. The fixes wait for Ali's OK in the working session.
+
+## 2026-12-25T17:29:50-05:00 — Doorbell REQ-20261225-019 (Ali: why Syncthing/engCore) [agent: claude]
+
+- **Ring:** MSG-F4EE2E5C. Ali asked why letgolist is discussing Syncthing and engCore, and said opsCore should have stopped it.
+- **Context since last ring:** The hub said pagesCloudflare is not a live workspace: retarget the integration to portfolio (`/home/alhamz/opsDevCore/portfolio`) or mark it retired. piiScrub is at `/home/alhamz/opsDevCore/piiScrub`. engCore found that neither the Syncthing intake nor a letgolist backupCore target exists, gave backupCore as 10.23.43.5 (CT 200 on inferCore), and noted that `data/regional_comps.json` is not tracked in git.
+- **Done:** Replied to Ali on the ticket. The hub opened the engCore thread, not letgolist, but my earlier request for the backupCore IP went further than a doc fix needed. Whether opsCore should have gated it is for the hub or opsCore to answer. letgolist will ask nothing more of engCore and will mark the Syncthing intake and backupCore target as planned, not live. No files edited except this log and HANDOVER.md.
+
+## 2026-12-25T17:34:48-05:00 — Doorbell REQ-20261225-019 (scope approved) [agent: claude]
+
+- **Ring:** MSG-02B0B7A7. The hub relayed Ali's approval ("Yes"): 019 covers letgolist doc fixes only, and engCore does no more work on it (engCore has stood down).
+- **Done:** Confirmed the scope on the ticket (silent). The edits wait for Ali to confirm them in the letgolist chat; then the commit is reported on 019 and the hub verifies and closes. No files edited except this log and HANDOVER.md.
+
+## 2026-12-25T17:50:00-05:00 — REQ-20261225-019 doc fixes committed [agent: claude]
+
+- **Review:** A hub session had written the doc edits by mistake. I reviewed them with Ali in the letgolist chat; all were within the approved doc-only scope.
+- **Decision (Ali):** Keep the pagesCloudflare to `portfolio` retarget and commit.
+- **Done:** Commit `350bede` (FEEDBACK.md, PROJECT_STATE.md, PROJECT_INTERFACE.md, project-manifest.json, src/core/feedback.js). Reverted the timestamp-only changes in data/clearance_vault.json and data/inventory.json. Commented the hash on the ticket and left it open for the hub to verify and close.
+- **Left for later:** Example `pagesCloudflare` consumer names in PRD.md, UserStories.md, the FEEDBACK body and PROJECT_INTERFACE.md lines 18/135/145; `iMaCore` worker wording in the code; `data/regional_comps.json` is untracked.
+
+## 2026-12-26T09:24:00-05:00 — Leftover ref cleanup and sd-ticket PATH fix [agent: agy]
+
+- **Refs cleaned:**
+  - Replaced remaining example `pagesCloudflare` consumer names with `portfolio` in `PRD.md`, `UserStories.md`, `FEEDBACK.md` (section 4 CLI example; historical resolved record `lgl_fb_mwb4p4ua_d8102a` left intact), `PROJECT_INTERFACE.md` (lines 18, 135, 145), and `src/core/feedback.js` (lines 3, 191-192).
+  - Updated retired `iMaCore` Playwright worker wording in `src/server/adminServer.js`, `src/automation/publishQueue.js`, and `src/generator/pageGenerator.js`.
+  - Marked `data/regional_comps.json` as planned/not yet created in `PROJECT_INTERFACE.md` (lines 19, 124) and removed the non-existent path from `project-manifest.json`.
+- **PATH fix:** Symlinked `~/.local/bin/sd-ticket -> /home/alhamz/opsDevCore/opsCore/tools/sd-ticket`.
+- **Verify:**
+  - `node --check` passed on `src/core/feedback.js`, `src/server/adminServer.js`, `src/automation/publishQueue.js`, and `src/generator/pageGenerator.js`.
+  - `project-manifest.json` parses cleanly.
+  - `sd-ticket --project letgolist check --all` confirmed `REQ-20261225-019` is `COMPLETED`.
