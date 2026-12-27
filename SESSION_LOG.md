@@ -639,3 +639,12 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - Updated `src/analytics/rotationScheduler.js` to accept optional `policy`, compute `cycleTermDays`, and emit per-channel `channelActions` (`price_drop_repost` vs. `price_drop_in_place` vs. `repost_same_price` vs. `hold`) while keeping full backward compatibility.
 - Added `test/phase-b-portfolio-advisor.test.js`.
 - **Verify:** `npm test` -> `33/33` passed (`308.08ms`). Live dry-run on `data/inventory.json`: `595/600` cap, top deferred `iphones-iphone6s` (`77.2`), `ipad-6th-gen-0` (`76.5`), `iphones-iphone7s` (`76.4`).
+
+## 2026-12-26T21:40:00-05:00 — Phase C implemented: snapshot adapter, APIs & Analytics UI [agent: agy]
+
+- Added `AssistedPoster.captureListingMetrics()` (read-only snapshot via existing `.playwright-profile/`) and pure helper `extractListingMetricsFromText()` in `src/automation/assistedPoster.js`.
+- Added `GET /api/portfolio-mix` and admin-only `POST /api/episodes/snapshot` (supports `mode: "browser"` or `"manual"`, appending to `data/listing_episodes.jsonl`) in `src/server/adminServer.js`.
+- Updated `/analytics` in `src/server/adminServer.js` with `exposure_cap.mode` badge, `Uncapped`-safe cap display, per-channel `recommendedAction` badges, dynamic `cycleTermDays`, **Log Snapshot** button per live listing, and **Portfolio Mix Queue** card.
+- Fixed lookup bug caught by test (`this.store.getItem` -> `this.store.read().items.find`).
+- Added `test/phase-c-snapshot-and-ui.test.js`.
+- **Verify:** `npm test` -> `35/35` passed (`295.25ms`).

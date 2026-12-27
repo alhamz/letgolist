@@ -490,4 +490,76 @@ export class AssistedPoster {
       // Login wall or Seller Hub layout shift — leave browser open.
     }
   }
+
+  /**
+   * Read-only metrics snapshot using the existing persistent .playwright-profile/.
+   * Best-effort: returns nulls instead of throwing if a platform layout changes
+   * or a login/checkpoint wall appears.
+   */
+  async captureListingMetrics(channel, listingUrl, { timeoutMs = 15000 } = {}) {
+    if (!listingUrl) {
+      return { status: 'missing_url', channel, views: null, saves: null, inquiries: null, captured_by: 'assisted' };
+    }
+    const opened = await this._openContext();
+    if (opened.errorStatus) {
+      return { status: opened.errorStatus, message: opened.message, channel, views: null, saves: null, inquiries: null, captured_by: 'assisted' };
+    }
+    const { context } = opened;
+    try {
+      const page = context.pages()[0] || (await context.newPage());
+      await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+      await page.waitForTimeout(1500);
+      const bodyText = await page.evaluate(() => document.body?.innerText || '');
+      const parsed = extractListingMetricsFromText(bodyText);
+      return {
+        status: 'ok',
+        channel,
+        raw_url: listingUrl,
+        ...parsed,
+        captured_by: 'assisted',
+      };
+    } catch (err) {
+      return {
+        status: 'error',
+        message: err.message,
+        channel,
+        raw_url: listingUrl,
+        views: null,
+        saves: null,
+        inquiries: null,
+        captured_by: 'assisted',
+      };
+    } finally {
+      await context.close().catch(() => {});
+    }
+  }
+}
+
+export function extractListingMetricsFromText(text = '') {
+  const normalized = String(text || '').replace(/,/g, '');
+  const pickNum = patterns => {
+    for (const re of patterns) {
+      const m = normalized.match(re);
+      if (m && m[1] !== undefined) {
+        const n = Number(m[1]);
+        if (Number.isFinite(n)) return n;
+      }
+    }
+    return null;
+  };
+
+  return {
+    views: pickNum([
+      /(\d+)\s+views?\b/i,
+      /\bviews?\s*[:\-]?\s*(\d+)/i,
+    ]),
+    saves: pickNum([
+      /(\d+)\s+(?:saves?|saved|watchers?)\b/i,
+      /\b(?:saves?|watchers?)\s*[:\-]?\s*(\d+)/i,
+    ]),
+    inquiries: pickNum([
+      /(\d+)\s+(?:messages?|inquiries|chats?)\b/i,
+      /\b(?:messages?|inquiries)\s*[:\-]?\s*(\d+)/i,
+    ]),
+  };
 }

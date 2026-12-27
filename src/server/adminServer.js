@@ -16,6 +16,9 @@ import { AssistedPoster } from '../automation/assistedPoster.js';
 import { PublishQueue } from '../automation/publishQueue.js';
 import { OneDriveSync } from '../scanner/oneDriveSync.js';
 import { RotationScheduler } from '../analytics/rotationScheduler.js';
+import { PortfolioAdvisor } from '../analytics/portfolioAdvisor.js';
+import { EpisodeLedger } from '../analytics/episodeLedger.js';
+import { loadMarketPolicy } from '../analytics/marketPolicy.js';
 import { AuthManager } from '../auth/authManager.js';
 import { renderLoginPage } from '../auth/loginPage.js';
 
@@ -47,6 +50,8 @@ export class AdminServer {
     this.poster = new AssistedPoster({ projectRoot: this.projectRoot });
     this.queue = new PublishQueue({ projectRoot: this.projectRoot });
     this.scheduler = new RotationScheduler();
+    this.portfolioAdvisor = new PortfolioAdvisor();
+    this.ledger = new EpisodeLedger({ projectRoot: this.projectRoot });
     this.auth = new AuthManager({ projectRoot: this.projectRoot });
     this.server = null;
   }
@@ -110,8 +115,16 @@ export class AdminServer {
 
     const live = active.filter(i => Object.values(i.channels || {}).some(c => c?.status === 'listed'));
     const fbDrafts = active.filter(i => i.channels?.facebook?.status === 'draft_saved');
+    const policy = loadMarketPolicy(this.projectRoot);
+    this.scheduler.policy = policy;
     const rotations = this.scheduler.evaluateAll(items);
     const due = rotations.filter(r => r.priceActionDue || r.repostDue);
+    const mix = this.portfolioAdvisor.recommendMix(items, {
+      policy,
+      marketSnapshots: this.ledger.readMarketSnapshots(),
+    });
+    const mixPreview = [...mix.selected.map(s => ({ ...s, slot_status: 'selected' })), ...mix.deferred.map(d => ({ ...d, slot_status: d.skip_reason }))].slice(0, 8);
+    const capLabel = listedSummary.limitCad == null ? 'Uncapped' : `$${listedSummary.limitCad}`;
     const recentJobs = (this.queue.listJobs() || []).slice(0, 8);
 
     return `<!DOCTYPE html>
@@ -150,7 +163,7 @@ export class AdminServer {
     ${listedSummary.limitReached ? `<div style="margin-bottom:1rem; padding:0.8rem 1rem; border-radius:10px; background:rgba(239,68,68,0.16); border:1px solid #ef4444; color:#fecaca;">&#128683; <strong>Hard Cap Reached:</strong> $${listedSummary.limitCad} CAD live posting limit reached.</div>` : ''}
 
     <div class="kpis">
-      <div class="kpi"><div class="kpi-label">Live Listed Value</div><div class="kpi-val" style="color:#4ade80;">$${listedSummary.listedValue} / $${listedSummary.limitCad}</div><div class="kpi-label">${listedSummary.listedCount} live lot(s)</div></div>
+      <div class="kpi"><div class="kpi-label">Live Listed Value (${this._escapeHtml(listedSummary.mode || 'opsec_capped')})</div><div class="kpi-val" style="color:#4ade80;">$${listedSummary.listedValue} / ${capLabel}</div><div class="kpi-label">${listedSummary.listedCount} live lot(s)</div></div>
       <div class="kpi"><div class="kpi-label">Total Active Inventory</div><div class="kpi-val">$${activeValue} CAD</div><div class="kpi-label">${active.length} active • ${drafts.length} drafts</div></div>
       <div class="kpi"><div class="kpi-label">Sold / In-Use</div><div class="kpi-val">${sold.length} / ${inUse.length}</div><div class="kpi-label">Circular saved: ${totalEwaste} kg</div></div>
       <div class="kpi"><div class="kpi-label">FB Drafts / Rotation Due</div><div class="kpi-val">${fbDrafts.length} / ${due.length}</div><div class="kpi-label">${active.length - live.length} unlisted active</div></div>
@@ -159,16 +172,31 @@ export class AdminServer {
     <div class="card">
       <h2 style="margin:0 0 0.7rem; font-size:1.05rem;">Live Listings (${live.length})</h2>
       <table>
-        <thead><tr><th>Item</th><th>Active Price</th><th>Phase / Day</th><th>Live Channels</th></tr></thead>
+        <thead><tr><th>Item</th><th>Active Price</th><th>Phase / Cycle</th><th>Live Channels &amp; Action</th><th>Snapshot</th></tr></thead>
         <tbody>
           ${live.map(i => {
             const rot = rotations.find(r => r.id === i.id);
             const links = Object.entries(i.channels || {})
               .filter(([, c]) => c?.status === 'listed')
-              .map(([k, c]) => `<a href="${this._escapeHtml(c.url || '#')}" target="_blank" rel="noopener">${this._escapeHtml(k)}</a>`)
+              .map(([k, c]) => {
+                const act = rot?.channelActions?.find(a => a.channel === k);
+                const actLabel = act ? ` <span class="badge">${this._escapeHtml(act.recommendedAction)}</span>` : '';
+                return `<a href="${this._escapeHtml(c.url || '#')}" target="_blank" rel="noopener">${this._escapeHtml(k)}</a>${actLabel}`;
+              })
               .join(' • ');
-            return `<tr><td><a href="/device/${encodeURIComponent(i.id)}">${this._escapeHtml(i.id)}</a></td><td>$${i.pricing?.active_price || 0} CAD</td><td>${this._escapeHtml(rot?.phase || 'W1_HIGH')} (Day ${rot?.daysListed ?? 0})</td><td>${links}</td></tr>`;
-          }).join('') || '<tr><td colspan="4">No live listings yet.</td></tr>'}
+            const firstChannel = Object.entries(i.channels || {}).find(([, c]) => c?.status === 'listed')?.[0] || '';
+            return `<tr><td><a href="/device/${encodeURIComponent(i.id)}">${this._escapeHtml(i.id)}</a></td><td>$${i.pricing?.active_price || 0} CAD</td><td>${this._escapeHtml(rot?.phase || 'W1_HIGH')} (Day ${rot?.daysListed ?? 0} / ${rot?.cycleTermDays ?? 14}d)</td><td>${links}</td><td><button type="button" class="btn snapBtn" data-item="${this._escapeHtml(i.id)}" data-channel="${this._escapeHtml(firstChannel)}" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Log Snapshot</button></td></tr>`;
+          }).join('') || '<tr><td colspan="5">No live listings yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.7rem; font-size:1.05rem;">Portfolio Mix Queue (Top ${mixPreview.length} of ${mix.selected.length + mix.deferred.length})</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Price</th><th>Score</th><th>Cycle</th><th>Confidence</th><th>Slot Status</th></tr></thead>
+        <tbody>
+          ${mixPreview.map(m => `<tr><td><a href="/device/${encodeURIComponent(m.id)}">${this._escapeHtml(m.id)}</a></td><td>$${m.price} CAD</td><td>${m.total_score}</td><td>${m.cycle_term_days}d</td><td><span class="badge">${this._escapeHtml(m.data_confidence)}</span></td><td>${this._escapeHtml(m.slot_status)}</td></tr>`).join('') || '<tr><td colspan="6">No unlisted active candidates.</td></tr>'}
         </tbody>
       </table>
     </div>
@@ -198,6 +226,32 @@ export class AdminServer {
       const res = await fetch('/api/rotate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (res.ok) window.location.reload();
     });
+    for (const btn of document.querySelectorAll('.snapBtn')) {
+      btn.addEventListener('click', async () => {
+        const item_id = btn.dataset.item;
+        const channel = btn.dataset.channel;
+        const viewsRaw = prompt('Views (optional, leave blank to skip):', '');
+        if (viewsRaw === null) return;
+        const savesRaw = prompt('Saves/Watchers (optional):', '');
+        if (savesRaw === null) return;
+        const inquiriesRaw = prompt('Messages/Inquiries (optional):', '');
+        if (inquiriesRaw === null) return;
+        const toNum = v => (v && v.trim() !== '' ? Number(v.trim()) : null);
+        const res = await fetch('/api/episodes/snapshot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            item_id,
+            channel,
+            views: toNum(viewsRaw),
+            saves: toNum(savesRaw),
+            inquiries: toNum(inquiriesRaw),
+            mode: 'manual',
+          }),
+        });
+        if (res.ok) alert('Snapshot logged to listing_episodes.jsonl');
+      });
+    }
   </script>
 </body>
 </html>`;
@@ -611,7 +665,19 @@ export class AdminServer {
 
       if (req.method === 'GET' && urlPath === '/api/rotate') {
         const db = this.store.read();
+        this.scheduler.policy = loadMarketPolicy(this.projectRoot);
         this._sendJson(res, 200, { items: this.scheduler.evaluateAll(db.items) });
+        return;
+      }
+
+      if (req.method === 'GET' && urlPath === '/api/portfolio-mix') {
+        const db = this.store.read();
+        const policy = loadMarketPolicy(this.projectRoot);
+        const mix = this.portfolioAdvisor.recommendMix(db.items, {
+          policy,
+          marketSnapshots: this.ledger.readMarketSnapshots(),
+        });
+        this._sendJson(res, 200, mix);
         return;
       }
 
@@ -879,6 +945,7 @@ export class AdminServer {
       if (req.method === 'POST' && urlPath === '/api/rotate') {
         if (!this._requireAdmin(res, user)) return;
         const body = await this._readJsonBody(req);
+        this.scheduler.policy = loadMarketPolicy(this.projectRoot);
         const result = this.scheduler.applyUpdates(this.store, {
           repostedIds: Array.isArray(body.repostedIds) ? body.repostedIds : [],
         });
@@ -886,6 +953,71 @@ export class AdminServer {
           ...result,
           items: this.scheduler.evaluateAll(this.store.read().items),
         });
+        return;
+      }
+
+      if (req.method === 'POST' && urlPath === '/api/episodes/snapshot') {
+        if (!this._requireAdmin(res, user)) return;
+        const body = await this._readJsonBody(req);
+        const itemId = String(body.item_id || '').trim();
+        const channel = String(body.channel || '').trim();
+        if (!itemId || !channel) {
+          this._sendJson(res, 400, { error: 'item_id and channel are required' });
+          return;
+        }
+        const item = (this.store.read().items || []).find(i => i.id === itemId);
+        if (!item) {
+          this._sendJson(res, 404, { error: `Item not found: ${itemId}` });
+          return;
+        }
+        const chInfo = item.channels?.[channel] || {};
+        let metrics = {
+          views: body.views ?? null,
+          saves: body.saves ?? null,
+          inquiries: body.inquiries ?? null,
+          captured_by: 'manual',
+        };
+        if (body.mode === 'browser' && chInfo.url) {
+          const scraped = await this.poster.captureListingMetrics(channel, chInfo.url);
+          if (scraped.status === 'ok') {
+            metrics = {
+              views: scraped.views ?? metrics.views,
+              saves: scraped.saves ?? metrics.saves,
+              inquiries: scraped.inquiries ?? metrics.inquiries,
+              captured_by: 'assisted',
+            };
+          }
+        }
+        const nowIso = new Date().toISOString();
+        const episodeId = `ep_snap_${nowIso.slice(0, 10).replace(/-/g, '')}_${itemId}_${channel}_${Date.now()}`;
+        const policy = loadMarketPolicy(this.projectRoot);
+        const episode = this.ledger.recordEpisode({
+          episode_id: episodeId,
+          item_id: itemId,
+          channel,
+          external_id: chInfo.listing_id || null,
+          external_url: chInfo.url || null,
+          action_type: body.action_type || 'initial',
+          list_price: body.list_price ?? item.pricing?.active_price ?? item.pricing?.fair_market ?? null,
+          currency: item.pricing?.currency || policy.locale.currency,
+          anchor_price: item.pricing?.optimistic_anchor ?? null,
+          location_label: policy.locale.location_label,
+          reach: {
+            groups_posted: Array.isArray(body.groups_posted) ? body.groups_posted : [],
+          },
+          posted_at: chInfo.posted_at || nowIso,
+          ended_at: body.end_reason && body.end_reason !== 'active' ? nowIso : null,
+          snapshot_at_end: {
+            ...metrics,
+            search_rank_note: body.search_rank_note || null,
+          },
+          outcome: {
+            end_reason: body.end_reason || 'active',
+            sold_price: body.sold_price ?? null,
+            days_live: chInfo.posted_at ? Math.max(0, Math.floor((Date.now() - new Date(chInfo.posted_at).getTime()) / 86400000)) : null,
+          },
+        });
+        this._sendJson(res, 200, { status: 'ok', episode });
         return;
       }
 
