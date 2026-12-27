@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "locale": {
+    "region": "halton-gta-on",
+    "location_label": "Milton, ON (L9T)",
+    "currency": "CAD"
+  },
+  "exposure_cap": {
+    "mode": "opsec_capped",
+    "max_live_value": 600,
+    "warning_threshold": 500,
+    "scope": "cross_channel",
+    "currency": "CAD",
+    "category_caps": {}
+  },
+  "scoring_weights": {
+    "seasonality": 0.25,
+    "demand_saturation": 0.20,
+    "capital_efficiency": 0.20,
+    "depreciation_pressure": 0.15,
+    "channel_readiness": 0.10,
+    "bundle_synergy": 0.10
+  },
+  "channel_policies": {
+    "facebook": {
+      "rotation_strategy": "delete_and_repost",
+      "min_repost_interval_days": 7,
+      "default_cycle_days": 14,
+      "automation_mode": "assisted",
+      "supports_groups": true,
+      "max_groups_per_listing": 20
+    },
+    "kijiji": {
+      "rotation_strategy": "delete_and_repost",
+      "min_repost_interval_days": 7,
+      "default_cycle_days": 14,
+      "automation_mode": "assisted",
+      "supports_groups": false
+    },
+    "ebay": {
+      "rotation_strategy": "price_drop_in_place",
+      "min_repost_interval_days": 30,
+      "default_cycle_days": 30,
+      "automation_mode": "assisted",
+      "supports_groups": false
+    }
+  },
+  "category_profiles": {
+    "default": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "medium",
+      "peak_months": []
+    },
+    "Laptops": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "high",
+      "peak_months": [8, 9, 11, 12]
+    },
+    "Tablets": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "high",
+      "peak_months": [8, 9, 11, 12]
+    },
+    "Phones": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "high",
+      "peak_months": [9, 10, 11, 12]
+    },
+    "Fitness & Sports": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "low",
+      "peak_months": [1, 2, 12]
+    },
+    "Networking": {
+      "base_cycle_days": 21,
+      "depreciation_rate": "medium",
+      "peak_months": []
+    },
+    "Peripherals": {
+      "base_cycle_days": 14,
+      "depreciation_rate": "medium",
+      "peak_months": [8, 9, 11, 12]
+    }
+  }
+}

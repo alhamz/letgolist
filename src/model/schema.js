@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { loadMarketPolicy } from '../analytics/marketPolicy.js';
 
 export function generatePublicToken(bytes = 9) {
   return randomBytes(bytes).toString('base64url');
@@ -185,8 +186,11 @@ export class InventoryStore {
   }
 
   getListedSummary() {
-    const POSTING_LIMIT_CAD = 600;
-    const WARNING_THRESHOLD_CAD = 500;
+    const policy = loadMarketPolicy(this.projectRoot);
+    const cap = policy.exposure_cap;
+    const isUncapped = cap.mode === 'uncapped_pool' || cap.max_live_value == null;
+    const limitCad = isUncapped ? null : cap.max_live_value;
+    const warningThresholdCad = isUncapped ? null : cap.warning_threshold;
     const items = this.read().items || [];
     const listedItems = items.filter(
       i => i.status === 'active' && Object.values(i.channels || {}).some(c => c && c.status === 'listed')
@@ -198,10 +202,13 @@ export class InventoryStore {
     return {
       listedCount: listedItems.length,
       listedValue,
-      limitCad: POSTING_LIMIT_CAD,
-      warningThresholdCad: WARNING_THRESHOLD_CAD,
-      warningActive: listedValue > WARNING_THRESHOLD_CAD,
-      limitReached: listedValue >= POSTING_LIMIT_CAD,
+      limitCad,
+      warningThresholdCad,
+      warningActive: warningThresholdCad != null && listedValue > warningThresholdCad,
+      limitReached: limitCad != null && listedValue >= limitCad,
+      mode: cap.mode,
+      scope: cap.scope,
+      currency: cap.currency,
     };
   }
 

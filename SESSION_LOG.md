@@ -616,3 +616,19 @@ All events, architecture decisions, and verification outputs are recorded chrono
   - `node --check` passed on `src/core/feedback.js`, `src/server/adminServer.js`, `src/automation/publishQueue.js`, and `src/generator/pageGenerator.js`.
   - `project-manifest.json` parses cleanly.
   - `sd-ticket --project letgolist check --all` confirmed `REQ-20261225-019` is `COMPLETED`.
+
+## 2026-12-26T20:52:00-05:00 — Market intelligence & listing episode design doc [agent: agy]
+
+- Answered operator questions on admin portal URL (`http://letgo.AlHaLaN`, verified `302 /login`), `Apply Due Rotation Updates` behavior, delete-vs-repost vs. price-drop analytics, local FB group strategy, and OPSEC exposure cap.
+- Audited `data/inventory.json` (34 total, 28 active / ~$4,805, 5 live @ `$595/$600` cap, all posted 2026-12-08) and `src/automation/assistedPoster.js` (persistent Playwright `.playwright-profile/` exists for posting/drafts/URL capture; no metrics reader yet).
+- Created and locked [docs/MARKET_INTELLIGENCE_DESIGN.md](docs/MARKET_INTELLIGENCE_DESIGN.md) with no production code modified: `opsec_capped` vs. `uncapped_pool` policy modes, append-only `listing_episodes.jsonl` + `market_snapshots.jsonl`, pure scoring & dynamic cycle engine, and Phase C browser-assisted metrics snapshot plan.
+
+## 2026-12-26T20:57:00-05:00 — Phase A implemented: market policy & episode ledger [agent: agy]
+
+- Added `config/market_policy.json` (exposure_cap modes `opsec_capped` / `uncapped_pool`, optional `category_caps`, `scoring_weights`, `channel_policies`, `category_profiles`).
+- Added `src/analytics/marketPolicy.js` (`loadMarketPolicy()` with legacy 600/500 defaults).
+- Updated `src/model/schema.js` `getListedSummary()` to read exposure caps from `loadMarketPolicy()`.
+- Added `src/analytics/episodeLedger.js` (append-only `data/listing_episodes.jsonl` + `data/market_snapshots.jsonl` with action_type/end_reason validation).
+- Added `scripts/backfill-episodes.js` and ran twice (idempotent: `created=6`, then `created=0, skipped=6`, total `6` channel episodes across 5 live items).
+- Added `test/phase-a-market-intelligence.test.js`.
+- **Verify:** `npm test` -> `29/29` passed (`309.77ms`).
