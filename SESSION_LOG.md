@@ -648,3 +648,9 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - Fixed lookup bug caught by test (`this.store.getItem` -> `this.store.read().items.find`).
 - Added `test/phase-c-snapshot-and-ui.test.js`.
 - **Verify:** `npm test` -> `35/35` passed (`295.25ms`).
+
+## 2026-12-27T09:38:00-05:00 — Push master & CT 600 deploy attempt [agent: agy]
+
+- **Push:** `git push origin master` succeeded (`350bede..4987f3c`).
+- **Deploy script fixes (uncommitted):** Updated `scripts/deploy-ct600.sh` to include `config/` in the tar sync (so `config/market_policy.json` deploys) and replaced `curl` verification with `node -e` `fetch()` (since `curl` is not installed on this host).
+- **Deploy blocked:** `npm run deploy:ct600` built `admin/index.html` and `dist/l/` cleanly, then failed at step `[2/4]` with `letgolist@letgo.alhalan: Permission denied (publickey)` using `~/.ssh/letgolist_deploy_key` (exit code 255).
