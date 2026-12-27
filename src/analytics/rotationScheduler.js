@@ -6,7 +6,13 @@
  *   - Weeks 3–4 (Days 14–27): Mid (fair_market) -> Low (fast_liquidation) at Day 21
  */
 
+import { computeCycleTermDays } from './portfolioAdvisor.js';
+
 export class RotationScheduler {
+  constructor(options = {}) {
+    this.policy = options.policy || null;
+  }
+
   _getListedTimestamp(item) {
     const chDates = Object.values(item.channels || {})
       .filter(c => c && c.status === 'listed' && c.posted_at)
@@ -20,8 +26,10 @@ export class RotationScheduler {
     return Number.isFinite(fallback) ? fallback : Date.now();
   }
 
-  evaluate(item, now = new Date()) {
-    const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  evaluate(item, now = new Date(), options = {}) {
+    const policy = options.policy || this.policy;
+    const nowDate = now instanceof Date ? now : new Date(now);
+    const nowMs = nowDate.getTime();
     const listedMs = this._getListedTimestamp(item);
     const daysListed = Math.max(0, Math.floor((nowMs - listedMs) / (1000 * 60 * 60 * 24)));
 
@@ -29,6 +37,8 @@ export class RotationScheduler {
     const mid = item.pricing?.fair_market || item.pricing?.active_price || 0;
     const low = item.pricing?.fast_liquidation || mid;
     const currentPrice = item.pricing?.active_price || mid;
+
+    const cycleTermDays = policy ? computeCycleTermDays(item, policy, nowDate) : 14;
 
     let phase = 'W1_HIGH';
     let recommendedPrice = high;
@@ -48,23 +58,46 @@ export class RotationScheduler {
       ? new Date(item.pricing.last_reposted_at).getTime()
       : listedMs;
     const daysSinceRepost = Math.max(0, Math.floor((nowMs - lastRepostMs) / (1000 * 60 * 60 * 24)));
-    const repostDue = daysSinceRepost >= 14;
+    const repostDue = daysSinceRepost >= cycleTermDays;
 
     const channelsListed = Object.entries(item.channels || {})
       .filter(([, v]) => v && v.status === 'listed')
       .map(([k]) => k);
+
+    const channelActions = channelsListed.map(channel => {
+      const chPolicy = policy?.channel_policies?.[channel] || {};
+      const strategy = chPolicy.rotation_strategy || (channel === 'ebay' ? 'price_drop_in_place' : 'delete_and_repost');
+      const minInterval = chPolicy.min_repost_interval_days ?? cycleTermDays;
+      const canRepostNow = daysSinceRepost >= minInterval;
+      let recommendedAction = 'hold';
+      if (recommendedPrice !== currentPrice && strategy === 'delete_and_repost' && canRepostNow) {
+        recommendedAction = 'price_drop_repost';
+      } else if (recommendedPrice !== currentPrice) {
+        recommendedAction = 'price_drop_in_place';
+      } else if (repostDue && canRepostNow) {
+        recommendedAction = 'repost_same_price';
+      }
+      return {
+        channel,
+        strategy,
+        recommendedAction,
+        automationMode: chPolicy.automation_mode || 'assisted',
+      };
+    });
 
     return {
       id: item.id,
       title: item.title,
       daysListed,
       daysSinceRepost,
+      cycleTermDays,
       phase,
       currentPrice,
       recommendedPrice,
       priceActionDue: recommendedPrice !== currentPrice,
       repostDue,
       channelsListed,
+      channelActions,
     };
   }
 

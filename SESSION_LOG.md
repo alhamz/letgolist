@@ -632,3 +632,10 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - Added `scripts/backfill-episodes.js` and ran twice (idempotent: `created=6`, then `created=0, skipped=6`, total `6` channel episodes across 5 live items).
 - Added `test/phase-a-market-intelligence.test.js`.
 - **Verify:** `npm test` -> `29/29` passed (`309.77ms`).
+
+## 2026-12-26T21:35:00-05:00 — Phase B implemented: PortfolioAdvisor & policy-aware RotationScheduler [agent: agy]
+
+- Added `src/analytics/portfolioAdvisor.js` (pure domain scorer over 6 normalized factors, `computeCycleTermDays()`, `recommendMix()` honoring `exposure_cap.mode`, `max_live_value`, and `category_caps`, with `data_confidence` and plain-language `reasons`).
+- Updated `src/analytics/rotationScheduler.js` to accept optional `policy`, compute `cycleTermDays`, and emit per-channel `channelActions` (`price_drop_repost` vs. `price_drop_in_place` vs. `repost_same_price` vs. `hold`) while keeping full backward compatibility.
+- Added `test/phase-b-portfolio-advisor.test.js`.
+- **Verify:** `npm test` -> `33/33` passed (`308.08ms`). Live dry-run on `data/inventory.json`: `595/600` cap, top deferred `iphones-iphone6s` (`77.2`), `ipad-6th-gen-0` (`76.5`), `iphones-iphone7s` (`76.4`).
