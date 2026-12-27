@@ -671,3 +671,12 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **CT 600 Deploy Verification:** Ran `npm run deploy:ct600` (exit 0) — synced app/config/inventory/media to `letgolist@letgo.AlHaLaN:/opt/letgolist`, reloaded Nginx & `letgolist.service`, and verified `GET /health` (`{"status":"ok","service":"letgolist","authRequired":true,"hasUsers":true}`), `GET /login` (`200 OK`), and `GET /api/items` unauth (`401`).
 - **Ticket Reply:** Posted `--silent` confirmation comment on `REQ-20261227-004`.
 - **Tests:** `npm test` -> `35/35` passed (`299.79ms`).
+
+
+## 2026-12-27T12:37:00-05:00 — Cleared remaining open cleanup items [agent: agy]
+
+- Audited all three open items from `HANDOVER.md`:
+  - `pagesCloudflare`: Already cleared from `PRD.md`, `UserStories.md`, and `PROJECT_INTERFACE.md` lines 18/135/145; remaining hits in `PROJECT_INTERFACE.md:106`, `PROJECT_STATE.md:95`, and resolved `FEEDBACK.md:19,28` record (`lgl_fb_mwb4p4ua_d8102a`) are historical notes. Updated the last live test example in `test/feedback.test.js:21` (`client:pagesCloudflare` -> `client:portfolio`).
+  - `iMaCore` worker wording: Updated `bin/letgo.js:64` help text (`on iMaCore` -> `on opsDevCore`).
+  - `data/regional_comps.json`: Confirmed already marked planned/not yet created in `PROJECT_INTERFACE.md:19,124` and absent from `project-manifest.json`.
+- **Verify:** `npm test` -> `35/35` passed (`285.47ms`). Restored timestamp-only `data/inventory.json` and `data/clearance_vault.json` diffs left by `ItemCurator` test.

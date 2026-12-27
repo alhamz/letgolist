@@ -61,7 +61,7 @@ COMMANDS:
   feedback list          List all registered consumer feedback records
   feedback triage <id>   Triage or resolve a feedback record
   auth <subcommand>      Manage users/invites (init|invite|users|worker-token)
-  worker                 Poll http://letgo.AlHaLaN publish-jobs queue and run Playwright on iMaCore
+  worker                 Poll http://letgo.AlHaLaN publish-jobs queue and run Playwright on opsDevCore
   sd <health|list|submit> Interact with http://sd.AlHaLaN ServiceDesk (list/submit tickets)
 
 OPTIONS:

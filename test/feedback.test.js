@@ -18,7 +18,7 @@ test('FeedbackManager - submit, read, triage, markdown sync', () => {
     severity: 'medium',
     sample: 'Missing battery cycle count on iPad 9th Gen',
     expected: 'battery_cycle_count field in specs',
-    reporter: 'client:pagesCloudflare',
+    reporter: 'client:portfolio',
     notes: 'Required for battery health display',
   });
 
