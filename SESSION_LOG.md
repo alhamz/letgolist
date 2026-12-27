@@ -654,3 +654,20 @@ All events, architecture decisions, and verification outputs are recorded chrono
 - **Push:** `git push origin master` succeeded (`350bede..4987f3c`).
 - **Deploy script fixes (uncommitted):** Updated `scripts/deploy-ct600.sh` to include `config/` in the tar sync (so `config/market_policy.json` deploys) and replaced `curl` verification with `node -e` `fetch()` (since `curl` is not installed on this host).
 - **Deploy blocked:** `npm run deploy:ct600` built `admin/index.html` and `dist/l/` cleanly, then failed at step `[2/4]` with `letgolist@letgo.alhalan: Permission denied (publickey)` using `~/.ssh/letgolist_deploy_key` (exit code 255).
+
+## 2026-12-27T09:42:00-05:00 — Opened REQ-20261227-004 to engCore [agent: agy]
+
+- Opened `REQ-20261227-004` -> `engCore` (callback: `opsDevCore:letgolist`) to:
+  1. Authorize `~/.ssh/letgolist_deploy_key.pub` (`letgolist-deploy-key`) in `~letgolist/.ssh/authorized_keys` on `CT 600` (`10.23.45.140`, `letgo.AlHaLaN`).
+  2. Flag the deploy SSH key gap as **not completed** from transition cleanup and audit comparable deployed projects/LXCs (noting local `~/.ssh/portfolio_deploy_key.pub`, `~/.ssh/reachme_deploy_key.pub`, and other `SERV_VLAN` app containers).
+
+
+## 2026-12-27T10:09:00-05:00 — Doorbell MSG-7ED3D0A0: REQ-20261227-004 completed & CT 600 deploy verified [agent: agy]
+
+- **Service Desk (`REQ-20261227-004`):** Checked `sd.AlHaLaN`; `engCore` completed the ticket with Ali (L3) approval:
+  - Authorized `letgolist_deploy_key.pub` on `CT 600` (`10.23.45.140` / `letgo.AlHaLaN`) with `from="10.23.40.3,10.23.45.250"`, removed retired `10.23.45.150` entries, and seeded `known_hosts`.
+  - Remediated comparable `SERV_VLAN` CTs (`CT 400`, `CT 410`, `CT 420` `~mediacore`, `CT 3000` `earlyDays`), confirmed `CT 1000`/`CT 2000` + `portfolio`, and updated `publish-sd-specs.py` & `INVENTORY.md §3c`.
+- **Announcements:** Silently acknowledged 6 unread announcements (`MSG-20261223-001`, `MSG-20261224-016`, `MSG-20261224-019`, `MSG-20261224-024`, `MSG-20261225-006`, `MSG-20261227-001`).
+- **CT 600 Deploy Verification:** Ran `npm run deploy:ct600` (exit 0) — synced app/config/inventory/media to `letgolist@letgo.AlHaLaN:/opt/letgolist`, reloaded Nginx & `letgolist.service`, and verified `GET /health` (`{"status":"ok","service":"letgolist","authRequired":true,"hasUsers":true}`), `GET /login` (`200 OK`), and `GET /api/items` unauth (`401`).
+- **Ticket Reply:** Posted `--silent` confirmation comment on `REQ-20261227-004`.
+- **Tests:** `npm test` -> `35/35` passed (`299.79ms`).
